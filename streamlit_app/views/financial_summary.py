@@ -4,6 +4,51 @@ import streamlit as st
 
 from database.transactions import get_transactions
 
+SUMMARY_CSS = """
+<style>
+.summary-subtitle {
+    text-align: center;
+    opacity: 0.65;
+    margin-top: -0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.metric-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    opacity: 0.8;
+}
+
+.metric-value {
+    font-size: 1.9rem;
+    font-weight: 700;
+    line-height: 1.25;
+    margin-top: 0.25rem;
+    white-space: nowrap;
+}
+
+.metric-value.income {
+    color: #2e9e6b;
+}
+
+.metric-value.expense {
+    color: #e76f51;
+}
+
+.metric-value.balance {
+    color: #4c8bf5;
+}
+
+@media (max-width: 768px) {
+    .metric-value {
+        font-size: 1.6rem;
+    }
+}
+</style>
+"""
+
+
 # Toggle Visibility
 
 def toggle_visibility(key):
@@ -26,8 +71,15 @@ def toggle_all_visibility():
 
 def financial_summary(df):
 
+    st.markdown(SUMMARY_CSS, unsafe_allow_html = True)
+
     st.markdown(
-        "<h2 style = 'text-align: center;'>Financial Summary</h2>",
+        "<h2 style = 'text-align: center;'>📊 Financial Summary</h2>",
+        unsafe_allow_html = True
+    )
+
+    st.markdown(
+        "<p class = 'summary-subtitle'>Track your income, expenses and balance over time.</p>",
         unsafe_allow_html = True
     )
 
@@ -52,25 +104,32 @@ def financial_summary(df):
         st.session_state.hide_balance
     )
 
-    st.button(
-        "👁️ Show All" if all_hidden else "🙈 Hide All",
-        key = "toggle_all",
-        on_click = toggle_all_visibility
-    )
+    with st.container(border = True, key = "summary_filter"):
 
-    col1, col2 = st.columns(2)
-
-    with col1:
-        start_date = st.date_input(
-            "Start Date",
-            value = df["Date"].min()
+        col1, col2, col3 = st.columns(
+            [2, 2, 1],
+            vertical_alignment = "bottom"
         )
 
-    with col2:
-        end_date = st.date_input(
-            "End Date",
-            value = df["Date"].max()
-        )
+        with col1:
+            start_date = st.date_input(
+                "Start Date",
+                value = df["Date"].min().date()
+            )
+
+        with col2:
+            end_date = st.date_input(
+                "End Date",
+                value = df["Date"].max().date()
+            )
+
+        with col3:
+            st.button(
+                "👁️ Show All" if all_hidden else "🙈 Hide All",
+                key               = "toggle_all",
+                on_click          = toggle_all_visibility,
+                use_container_width = True
+            )
 
     if start_date > end_date:
         st.error("Start Date cannot be later than End Date.")
@@ -81,74 +140,125 @@ def financial_summary(df):
         (df["Date"] < pd.Timestamp(end_date) + pd.Timedelta(days = 1))
     ]
 
+    total_income = filtered_df[
+        filtered_df["Transaction Type"] == "Income"
+    ]["Amount"].sum()
+
+    total_expense = filtered_df[
+        filtered_df["Transaction Type"] == "Expense"
+    ]["Amount"].sum()
+
+    net_balance = total_income - total_expense
+
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        total_income = filtered_df[
-            filtered_df["Transaction Type"] == "Income"
-        ]["Amount"].sum()
-
         with st.container(border = True, key = "metric_card_income"):
-            metric_col, button_col = st.columns([3, 1])
+
+            metric_col, button_col = st.columns(
+                [4, 1],
+                vertical_alignment = "center"
+            )
 
             with metric_col:
-                st.markdown("**Total Income**")
+                st.markdown(
+                    "<div class = 'metric-title'>Total Income</div>",
+                    unsafe_allow_html = True
+                )
 
             with button_col:
                 st.button(
                     "🙈" if st.session_state.hide_income else "👁️",
-                    key = "toggle_income",
+                    key  = "toggle_income",
+                    help = "Show or hide Total Income",
                     on_click = toggle_visibility,
                     args = ("hide_income",)
                 )
 
+            income_value = (
+                "RM ***"
+                if st.session_state.hide_income
+                else f"RM {total_income:,.2f}"
+            )
+
             st.markdown(
-                f"### {'RM ***' if st.session_state.hide_income else f'RM {total_income:,.2f}'}"
+                f"<div class = 'metric-value income'>{income_value}</div>",
+                unsafe_allow_html = True
             )
 
     with col2:
-        total_expense = filtered_df[
-            filtered_df["Transaction Type"] == "Expense"
-        ]["Amount"].sum()
-
         with st.container(border = True, key = "metric_card_expense"):
-            metric_col, button_col = st.columns([3, 1])
+
+            metric_col, button_col = st.columns(
+                [4, 1],
+                vertical_alignment = "center"
+            )
 
             with metric_col:
-                st.markdown("**Total Expense**")
+                st.markdown(
+                    "<div class = 'metric-title'>Total Expense</div>",
+                    unsafe_allow_html = True
+                )
 
             with button_col:
                 st.button(
                     "🙈" if st.session_state.hide_expense else "👁️",
-                    key = "toggle_expense",
+                    key  = "toggle_expense",
+                    help = "Show or hide Total Expense",
                     on_click = toggle_visibility,
                     args = ("hide_expense",)
                 )
 
+            expense_value = (
+                "RM ***"
+                if st.session_state.hide_expense
+                else f"RM {total_expense:,.2f}"
+            )
+
             st.markdown(
-                f"### {'RM ***' if st.session_state.hide_expense else f'RM {total_expense:,.2f}'}"
+                f"<div class = 'metric-value expense'>{expense_value}</div>",
+                unsafe_allow_html = True
             )
 
     with col3:
-        net_balance = total_income - total_expense
-
         with st.container(border = True, key = "metric_card_balance"):
-            metric_col, button_col = st.columns([3, 1])
+
+            metric_col, button_col = st.columns(
+                [4, 1],
+                vertical_alignment = "center"
+            )
 
             with metric_col:
-                st.markdown("**Net Balance**")
+                st.markdown(
+                    "<div class = 'metric-title'>Net Balance</div>",
+                    unsafe_allow_html = True
+                )
 
             with button_col:
                 st.button(
                     "🙈" if st.session_state.hide_balance else "👁️",
-                    key = "toggle_balance",
+                    key  = "toggle_balance",
+                    help = "Show or hide Net Balance",
                     on_click = toggle_visibility,
                     args = ("hide_balance",)
                 )
 
-            st.markdown(
-                f"### {'RM ***' if st.session_state.hide_balance else f'RM {net_balance:,.2f}'}"
+            balance_value = (
+                "RM ***"
+                if st.session_state.hide_balance
+                else f"RM {net_balance:,.2f}"
             )
+
+            st.markdown(
+                f"<div class = 'metric-value balance'>{balance_value}</div>",
+                unsafe_allow_html = True
+            )
+
+    st.subheader("Monthly Income vs Expenses")
+
+    if filtered_df.empty:
+        st.info("No transactions found in the selected date range.")
+        return
 
     monthly_summary = filtered_df.groupby(
         ["Month", "Transaction Type"]
@@ -162,6 +272,12 @@ def financial_summary(df):
     monthly_summary[["Income", "Expense"]] = monthly_summary[
         ["Income", "Expense"]
     ].astype(float)
+
+    monthly_summary = monthly_summary.sort_values("Month")
+
+    month_order = pd.to_datetime(
+        monthly_summary["Month"]
+    ).dt.strftime("%b %Y").tolist()
 
     chart_data = monthly_summary.melt(
         id_vars     = "Month",
@@ -178,24 +294,29 @@ def financial_summary(df):
         lambda x: f"RM {x:,.2f}"
     )
 
-    st.subheader("Monthly Income vs Expenses")
-
     chart_type = st.radio(
         "Chart Type",
         ["Grouped", "Stacked"],
-        horizontal = True
+        horizontal = True,
+        key        = "summary_chart_type"
     )
 
-    chart = alt.Chart(chart_data).mark_bar().encode(
+    chart = alt.Chart(chart_data).mark_bar(
+        cornerRadiusTopLeft  = 4,
+        cornerRadiusTopRight = 4
+    ).encode(
         x = alt.X(
             "Month:N",
-            title = "Month"
+            title = None,
+            sort  = month_order,
+            axis  = alt.Axis(labelAngle = 0, labelLimit = 100)
         ),
 
         y = alt.Y(
             "Amount:Q",
             title = "Amount (RM)",
-            stack = None if chart_type == "Grouped" else "zero"
+            stack = None if chart_type == "Grouped" else "zero",
+            axis  = alt.Axis(format = ",.0f")
         ),
 
         xOffset = alt.XOffset(
@@ -204,11 +325,12 @@ def financial_summary(df):
 
         color = alt.Color(
             "Type:N",
-            title = "Transaction Type",
+            title = None,
             scale = alt.Scale(
                 domain = ["Income", "Expense"],
-                range  = ["#4472C4", "#ED7D31"]
-            )
+                range  = ["#2e9e6b", "#e76f51"]
+            ),
+            legend = alt.Legend(orient = "top")
         ),
 
         tooltip = [
@@ -216,12 +338,24 @@ def financial_summary(df):
             alt.Tooltip("Amount Display:N", title = "Amount"),
             alt.Tooltip("Type:N",           title = "Type")
         ]
+    ).properties(
+        height = 380
+    ).configure_view(
+        strokeWidth = 0
+    ).configure_axis(
+        gridOpacity = 0.15,
+        domain      = False,
+        labelFontSize = 12,
+        titleFontSize = 12
+    ).configure_legend(
+        labelFontSize = 12
     )
 
-    st.altair_chart(
-        chart,
-        use_container_width = True
-    )
+    with st.container(border = True):
+        st.altair_chart(
+            chart,
+            use_container_width = True
+        )
 
 
 transactions = get_transactions()
