@@ -24,7 +24,7 @@ SUMMARY_CSS = """
     font-size: 1.9rem;
     font-weight: 700;
     line-height: 1.25;
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
     white-space: nowrap;
 }
 
@@ -38,6 +38,33 @@ SUMMARY_CSS = """
 
 .metric-value.balance {
     color: #4c8bf5;
+}
+
+/* Summary metric cards: one HTML block for the text, and an absolutely
+   positioned icon button so the columns cannot push the text around. */
+[class*="st-key-metric_card_"] {
+    position: relative;
+    gap: 0 !important;
+    padding: 1rem 1.15rem !important;
+}
+
+[class*="st-key-metric_card_"] [data-testid="stMarkdownContainer"] {
+    margin-bottom: 0 !important;
+}
+
+[class*="st-key-metric_card_"] [class*="st-key-toggle_"] {
+    position: absolute !important;
+    top: 0.65rem;
+    right: 0.65rem;
+    width: auto !important;
+}
+
+[class*="st-key-metric_card_"] [class*="st-key-toggle_"] button {
+    width: 2rem !important;
+    height: 2rem !important;
+    min-height: 2rem !important;
+    padding: 0 !important;
+    line-height: 1 !important;
 }
 
 @media (max-width: 768px) {
@@ -67,6 +94,29 @@ def toggle_all_visibility():
     st.session_state.hide_income = new_state
     st.session_state.hide_expense = new_state
     st.session_state.hide_balance = new_state
+
+
+def render_metric_card(title, value, value_class, card_key, button_key, hidden, state_key):
+
+    with st.container(border = True, key = f"metric_card_{card_key}"):
+
+        st.markdown(
+            f"""
+            <div class = 'metric-title'>{title}</div>
+            <div class = 'metric-value {value_class}'>{value}</div>
+            """,
+            unsafe_allow_html = True
+        )
+
+        st.button(
+            "",
+            icon     = ":material/visibility_off:" if hidden else ":material/visibility:",
+            type     = "tertiary",
+            key      = button_key,
+            help     = f"Show or hide {title}",
+            on_click = toggle_visibility,
+            args     = (state_key,)
+        )
 
 
 def financial_summary(df):
@@ -151,109 +201,37 @@ def financial_summary(df):
     col1, col2, col3 = st.columns(3)
 
     with col1:
-        with st.container(border = True, key = "metric_card_income"):
-
-            metric_col, button_col = st.columns(
-                [4, 1],
-                vertical_alignment = "center"
-            )
-
-            with metric_col:
-                st.markdown(
-                    "<div class = 'metric-title'>Total Income</div>",
-                    unsafe_allow_html = True
-                )
-
-            with button_col:
-                st.button(
-                    "",
-                    icon     = ":material/visibility_off:" if st.session_state.hide_income else ":material/visibility:",
-                    key      = "toggle_income",
-                    help     = "Show or hide Total Income",
-                    on_click = toggle_visibility,
-                    args     = ("hide_income",)
-                )
-
-            income_value = (
-                "RM ***"
-                if st.session_state.hide_income
-                else f"RM {total_income:,.2f}"
-            )
-
-            st.markdown(
-                f"<div class = 'metric-value income'>{income_value}</div>",
-                unsafe_allow_html = True
-            )
+        render_metric_card(
+            "Total Income",
+            "RM ***" if st.session_state.hide_income else f"RM {total_income:,.2f}",
+            "income",
+            "income",
+            "toggle_income",
+            st.session_state.hide_income,
+            "hide_income"
+        )
 
     with col2:
-        with st.container(border = True, key = "metric_card_expense"):
-
-            metric_col, button_col = st.columns(
-                [4, 1],
-                vertical_alignment = "center"
-            )
-
-            with metric_col:
-                st.markdown(
-                    "<div class = 'metric-title'>Total Expense</div>",
-                    unsafe_allow_html = True
-                )
-
-            with button_col:
-                st.button(
-                    "",
-                    icon     = ":material/visibility_off:" if st.session_state.hide_expense else ":material/visibility:",
-                    key      = "toggle_expense",
-                    help     = "Show or hide Total Expense",
-                    on_click = toggle_visibility,
-                    args     = ("hide_expense",)
-                )
-
-            expense_value = (
-                "RM ***"
-                if st.session_state.hide_expense
-                else f"RM {total_expense:,.2f}"
-            )
-
-            st.markdown(
-                f"<div class = 'metric-value expense'>{expense_value}</div>",
-                unsafe_allow_html = True
-            )
+        render_metric_card(
+            "Total Expense",
+            "RM ***" if st.session_state.hide_expense else f"RM {total_expense:,.2f}",
+            "expense",
+            "expense",
+            "toggle_expense",
+            st.session_state.hide_expense,
+            "hide_expense"
+        )
 
     with col3:
-        with st.container(border = True, key = "metric_card_balance"):
-
-            metric_col, button_col = st.columns(
-                [4, 1],
-                vertical_alignment = "center"
-            )
-
-            with metric_col:
-                st.markdown(
-                    "<div class = 'metric-title'>Net Balance</div>",
-                    unsafe_allow_html = True
-                )
-
-            with button_col:
-                st.button(
-                    "",
-                    icon     = ":material/visibility_off:" if st.session_state.hide_balance else ":material/visibility:",
-                    key      = "toggle_balance",
-                    help     = "Show or hide Net Balance",
-                    on_click = toggle_visibility,
-                    args     = ("hide_balance",)
-                )
-
-            balance_value = (
-                "RM ***"
-                if st.session_state.hide_balance
-                else f"RM {net_balance:,.2f}"
-            )
-
-            st.markdown(
-                f"<div class = 'metric-value balance'>{balance_value}</div>",
-                unsafe_allow_html = True
-            )
+        render_metric_card(
+            "Net Balance",
+            "RM ***" if st.session_state.hide_balance else f"RM {net_balance:,.2f}",
+            "balance",
+            "balance",
+            "toggle_balance",
+            st.session_state.hide_balance,
+            "hide_balance"
+        )
 
     st.subheader("Monthly Income vs Expenses")
 
