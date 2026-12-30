@@ -1,0 +1,37 @@
+/* Midnight theme atmosphere: deep navy, violet glow, subtle starfield. */
+
+[data-testid="stAppViewContainer"] {
+    background-color: var(--ft-bg-1);
+    background-image:
+        radial-gradient(1px 1px at 18% 22%, rgba(255, 255, 255, 0.55), transparent 60%),
+        radial-gradient(1px 1px at 72% 14%, rgba(191, 219, 254, 0.55), transparent 60%),
+        radial-gradient(1.5px 1.5px at 42% 68%, rgba(255, 255, 255, 0.30), transparent 60%),
+        radial-gradient(1px 1px at 86% 78%, rgba(196, 181, 253, 0.42), transparent 60%),
+        radial-gradient(circle at 12% 0%, rgba(76, 106, 255, 0.22), transparent 34%),
+        radial-gradient(circle at 88% 8%, rgba(139, 92, 246, 0.18), transparent 32%),
+        linear-gradient(180deg, var(--ft-bg-1) 0%, #070A18 55%, var(--ft-bg-0) 100%);
+    background-size:
+        280px 280px,
+        360px 360px,
+        420px 420px,
+        500px 500px,
+        auto,
+        auto,
+        auto;
+    background-attachment: fixed;
+}
+
+[data-testid="stAppViewContainer"] h1,
+[data-testid="stAppViewContainer"] h2 {
+    text-shadow: 0 4px 24px rgba(108, 140, 255, 0.18);
+}
+
+[data-testid="stSidebar"] {
+    box-shadow: 14px 0 40px rgba(0, 0, 0, 0.18);
+}
+
+[data-testid="stSidebar"] [data-testid="stSidebarNav"] a[aria-current="page"] {
+    box-shadow:
+        inset 3px 0 0 var(--ft-primary),
+        0 8px 24px rgba(108, 140, 255, 0.16);
+}
