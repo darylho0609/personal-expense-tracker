@@ -3,6 +3,8 @@ from pathlib import Path
 
 import streamlit as st
 
+print("HELLO WORLD")
+
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 if str(PROJECT_ROOT) not in sys.path:
