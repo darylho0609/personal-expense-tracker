@@ -97,7 +97,7 @@ def monthly_trend_chart(trend_df, height=320):
     return _apply_theme(chart)
 
 
-def category_donut_chart(category_df, height=300):
+def category_donut_chart(category_df, height=320):
     if category_df.empty:
         return None
 

@@ -209,6 +209,4 @@ def add_transaction():
             st.success("Transaction saved successfully!")
             st.session_state.save_success = False
 
-    st.divider()
-
 add_transaction()
