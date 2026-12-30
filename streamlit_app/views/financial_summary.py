@@ -54,7 +54,7 @@ def financial_summary(df):
         st.session_state.hide_balance
     )
 
-    with st.container(border = True, key = "summary_filter"):
+    with st.container(border = True, key = "card_summary_filter"):
 
         col1, col2, col3 = st.columns(
             [2, 2, 1],
@@ -165,10 +165,10 @@ def financial_summary(df):
 
     chart = financial_summary_chart(monthly_summary, chart_type)
 
-    with st.container(border = True, key = "summary_chart_card"):
+    with st.container(border = True, key = "card_summary_chart"):
         st.altair_chart(
             chart,
-            use_container_width = True
+            width = "stretch"
         )
 
 

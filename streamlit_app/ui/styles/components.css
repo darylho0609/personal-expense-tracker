@@ -410,6 +410,23 @@
     margin-bottom: 0;
 }
 
+.st-key-card_add_form {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.st-key-card_history_filters [data-testid="stWidgetLabel"] p {
+    font-size: 0.8rem;
+}
+
+.st-key-card_history_table {
+    overflow: hidden;
+}
+
+.st-key-card_history_table [data-testid="stDataFrame"] {
+    border: none;
+}
+
 /* Empty state */
 
 .ft-empty-state {

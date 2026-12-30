@@ -7,6 +7,7 @@ from database.transactions import (
     get_transaction_by_id,
     update_transaction
 )
+from streamlit_app.ui.components import page_header, section_header
 
 CATEGORIES = {
     "Income": [
@@ -315,123 +316,132 @@ def open_edit_transaction(transaction_id):
 
 def transaction_history(df):
 
-    st.markdown("## :material/receipt_long: Transaction History")
+    page_header(
+        "Transaction History",
+        "receipt_long",
+        "Review, filter and manage your transactions.",
+    )
 
     # Filter Transactions
 
-    st.subheader("Filter Transactions")
+    with st.container(border = True, key = "card_history_filters"):
 
-    col1, col2, col3, col4, col5 = st.columns(5)
-
-    with col1:
-        id_filter_type = st.selectbox(
-            "ID Filter",
-            ["All", "Single", "Range"],
-            key = "id_filter_type"
+        section_header(
+            "Filter Transactions",
+            icon = "filter_list",
         )
-        
-        if id_filter_type == "Single":
-            id_single = st.number_input(
-                "Enter Transaction ID",
-                min_value = 1,
-                max_value = int(df["ID"].max()),
-                step      = 1,
-                key       = "id_single"
+
+        col1, col2, col3, col4, col5 = st.columns(5)
+
+        with col1:
+            id_filter_type = st.selectbox(
+                "ID Filter",
+                ["All", "Single", "Range"],
+                key = "id_filter_type"
             )
-
-        elif id_filter_type == "Range":
-            id_min, id_max = st.columns(2)
-
-            with id_min:
-                id_lower = st.number_input(
-                    "Min",
+        
+            if id_filter_type == "Single":
+                id_single = st.number_input(
+                    "Enter Transaction ID",
                     min_value = 1,
                     max_value = int(df["ID"].max()),
                     step      = 1,
-                    key       = "id_lower"
+                    key       = "id_single"
                 )
 
-            with id_max:
-                id_upper = st.number_input(
-                    "Max",
-                    min_value = 1,
-                    max_value = int(df["ID"].max()),
-                    step      = 1,
-                    key       = "id_upper"
-                )
+            elif id_filter_type == "Range":
+                id_min, id_max = st.columns(2)
 
-    with col2:
-        transaction_type_options = ["All"] + sorted(df["Transaction Type"].unique().tolist())
+                with id_min:
+                    id_lower = st.number_input(
+                        "Min",
+                        min_value = 1,
+                        max_value = int(df["ID"].max()),
+                        step      = 1,
+                        key       = "id_lower"
+                    )
 
-        transaction_type_filter = st.selectbox(
-            "Transaction Type",
-            transaction_type_options
-        )
+                with id_max:
+                    id_upper = st.number_input(
+                        "Max",
+                        min_value = 1,
+                        max_value = int(df["ID"].max()),
+                        step      = 1,
+                        key       = "id_upper"
+                    )
 
-    with col3:
-        if transaction_type_filter == "All":
-            category_source = df
-        
-        else:
-            category_source = df[
-                df["Transaction Type"] == transaction_type_filter
-            ]
-        
-        category_options = ["All"] + sorted(
-            category_source["Category"].unique().tolist()
-        )
+        with col2:
+            transaction_type_options = ["All"] + sorted(df["Transaction Type"].unique().tolist())
 
-        category_filter = st.selectbox(
-            "Category",
-            category_options
-        )
-
-    with col4:
-        amount_filter_type = st.selectbox(
-            "Amount Filter",
-            ["All", "Single", "Range"],
-            key = "amount_filter_type"
-        )
-        
-        if amount_filter_type == "Single":
-            amount_single = st.number_input(
-                "Enter Amount (RM)",
-                min_value = 0.00,
-                step      = 0.01,
-                format    = "%.2f",
-                key       = "amount_single"
+            transaction_type_filter = st.selectbox(
+                "Transaction Type",
+                transaction_type_options
             )
 
-        elif amount_filter_type == "Range":
-            amount_min, amount_max = st.columns(2)
+        with col3:
+            if transaction_type_filter == "All":
+                category_source = df
+        
+            else:
+                category_source = df[
+                    df["Transaction Type"] == transaction_type_filter
+                ]
+        
+            category_options = ["All"] + sorted(
+                category_source["Category"].unique().tolist()
+            )
 
-            with amount_min:
-                amount_lower = st.number_input(
-                    "Min (RM)",
+            category_filter = st.selectbox(
+                "Category",
+                category_options
+            )
+
+        with col4:
+            amount_filter_type = st.selectbox(
+                "Amount Filter",
+                ["All", "Single", "Range"],
+                key = "amount_filter_type"
+            )
+        
+            if amount_filter_type == "Single":
+                amount_single = st.number_input(
+                    "Enter Amount (RM)",
                     min_value = 0.00,
                     step      = 0.01,
                     format    = "%.2f",
-                    key       = "amount_lower"
+                    key       = "amount_single"
                 )
 
-            with amount_max:
-                amount_upper = st.number_input(
-                    "Max (RM)",
-                    min_value = 0.00,
-                    step      = 0.01,
-                    format    = "%.2f",
-                    key       = "amount_upper"
-                )
+            elif amount_filter_type == "Range":
+                amount_min, amount_max = st.columns(2)
 
-    with col5:
-        date_min = df["Date"].min()
-        date_max = df["Date"].max()
+                with amount_min:
+                    amount_lower = st.number_input(
+                        "Min (RM)",
+                        min_value = 0.00,
+                        step      = 0.01,
+                        format    = "%.2f",
+                        key       = "amount_lower"
+                    )
 
-        date_range = st.date_input(
-            "Transaction Date Range",
-            value = (date_min, date_max),
-            key = "date_range"
-        )
+                with amount_max:
+                    amount_upper = st.number_input(
+                        "Max (RM)",
+                        min_value = 0.00,
+                        step      = 0.01,
+                        format    = "%.2f",
+                        key       = "amount_upper"
+                    )
+
+        with col5:
+            date_min = df["Date"].min()
+            date_max = df["Date"].max()
+
+            date_range = st.date_input(
+                "Transaction Date Range",
+                value = (date_min, date_max),
+                key = "date_range"
+            )
     
     # Filtering
 
@@ -489,9 +499,11 @@ def transaction_history(df):
 
     # Display
 
-    st.subheader("Transactions Details")
-
-    st.caption(f"Showing {len(history_df)} transactions")
+    section_header(
+        "Transactions Details",
+        icon     = "table_rows",
+        subtitle = f"Showing {len(history_df)} transactions",
+    )
 
     if not history_df.empty:
 
@@ -517,25 +529,26 @@ def transaction_history(df):
             elif "Delete" in label:
                 delete_transaction_dialog(int(transaction_id))
 
-        st.dataframe(
-            display_df,
-            column_config       = {
-                "Amount": st.column_config.NumberColumn(
-                    "Amount (RM)",
-                    format = "RM %.2f"
-                ),
-                "Actions": st.column_config.ButtonColumn(
-                    "",
-                    width     = "small",
-                    alignment = "center",
-                    type      = "tertiary",
-                    on_click  = handle_transaction_action,
-                    key       = "transaction_action_click"
-                )
-            },
-            use_container_width = True,
-            hide_index          = True
-        )
+        with st.container(border = True, key = "card_history_table"):
+            st.dataframe(
+                display_df,
+                column_config       = {
+                    "Amount": st.column_config.NumberColumn(
+                        "Amount (RM)",
+                        format = "RM %.2f"
+                    ),
+                    "Actions": st.column_config.ButtonColumn(
+                        "",
+                        width     = "small",
+                        alignment = "center",
+                        type      = "tertiary",
+                        on_click  = handle_transaction_action,
+                        key       = "transaction_action_click"
+                    )
+                },
+                width      = "stretch",
+                hide_index = True
+            )
 
     else:
         st.info("No transactions available.")
