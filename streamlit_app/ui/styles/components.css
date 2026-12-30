@@ -396,6 +396,20 @@
     line-height: 1.4;
 }
 
+/* Generic content cards using key="card_..." */
+
+[class*="st-key-card_"] {
+    padding: 1.05rem 1.15rem !important;
+    background: linear-gradient(155deg, rgba(27, 35, 71, 0.86), rgba(13, 18, 42, 0.90)) !important;
+    border: 1px solid var(--ft-border) !important;
+    border-radius: var(--ft-radius-card) !important;
+    box-shadow: var(--ft-shadow-card);
+}
+
+[class*="st-key-card_"] [data-testid="stMarkdownContainer"] p {
+    margin-bottom: 0;
+}
+
 /* Empty state */
 
 .ft-empty-state {

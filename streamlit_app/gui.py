@@ -10,6 +10,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from streamlit_app.ui.components import sidebar_account, sidebar_brand
 from streamlit_app.ui.styles import inject_theme
 
 # Page Configuration
@@ -75,6 +76,18 @@ def check_password():
 
 if not check_password():
     st.stop()
+
+
+# Sidebar
+
+def logout():
+    st.session_state.clear()
+    st.rerun()
+
+
+with st.sidebar:
+    sidebar_brand()
+    sidebar_account(logout)
 
 
 # Navigation

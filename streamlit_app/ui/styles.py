@@ -17,6 +17,7 @@ CSS_FILES = (
     "base.css",
     "midnight.css",
     "components.css",
+    "dashboard.css",
     "responsive.css",
 )
 
