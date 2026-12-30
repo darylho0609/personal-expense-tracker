@@ -4,7 +4,6 @@ CSS lives in separate files under ``ui/styles/`` so Python files stay focused
 on layout and logic instead of long style strings.
 """
 
-from functools import lru_cache
 from pathlib import Path
 
 import streamlit as st
@@ -62,7 +61,6 @@ def build_css_variables(theme):
     ) + "\n}\n"
 
 
-@lru_cache(maxsize=4)
 def load_css(theme_name=DEFAULT_THEME):
     theme = get_theme(theme_name)
 
