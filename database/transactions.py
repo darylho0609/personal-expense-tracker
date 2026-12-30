@@ -1,4 +1,4 @@
-import pyodbc
+import psycopg
 
 from database.connection import create_connection
 
@@ -29,7 +29,7 @@ def insert_transaction(
         INSERT INTO Transactions
             (TransactionType, Category, Amount, TransactionDate, Description)
         VALUES
-            (?, ?, ?, ?, ?);
+            (%s, %s, %s, %s, %s);
     """
 
     connection = create_connection()
@@ -44,17 +44,19 @@ def insert_transaction(
 
         cursor.execute(
             sql,
-            transaction_type,
-            category,
-            amount,
-            transaction_date,
-            description
+            (
+                transaction_type,
+                category,
+                amount,
+                transaction_date,
+                description
+            )
         )
 
         connection.commit()
         return True
 
-    except pyodbc.Error as error:
+    except psycopg.Error as error:
         print("Insert failed:", error)
         connection.rollback()
         return False
@@ -90,7 +92,7 @@ def get_transactions():
 
         return transactions
 
-    except pyodbc.Error as error:
+    except psycopg.Error as error:
         print("get_transactions failed:", error)
         return None
     
@@ -122,12 +124,12 @@ def update_transaction(
     sql = """
         UPDATE Transactions
         SET
-            TransactionType = ?,
-            Category        = ?,
-            Amount          = ?,
-            TransactionDate = ?,
-            Description     = ?
-        WHERE TransactionID = ?;
+            TransactionType = %s,
+            Category        = %s,
+            Amount          = %s,
+            TransactionDate = %s,
+            Description     = %s
+        WHERE TransactionID = %s;
     """
 
     connection = create_connection()
@@ -142,12 +144,14 @@ def update_transaction(
 
         cursor.execute(
             sql,
-            transaction_type,
-            category,
-            amount,
-            transaction_date,
-            description,
-            transaction_id
+            (
+                transaction_type,
+                category,
+                amount,
+                transaction_date,
+                description,
+                transaction_id
+            )
         )
 
         if cursor.rowcount == 0:
@@ -156,7 +160,7 @@ def update_transaction(
         connection.commit()
         return True
 
-    except pyodbc.Error as error:
+    except psycopg.Error as error:
         print("Update failed:", error)
         connection.rollback()
         return False
@@ -173,7 +177,7 @@ def get_transaction_by_id(transaction_id):
     sql = """
         SELECT *
         FROM Transactions
-        WHERE TransactionID = ?
+        WHERE TransactionID = %s
     """
 
     connection = create_connection()
@@ -186,13 +190,13 @@ def get_transaction_by_id(transaction_id):
     try:
         cursor = connection.cursor()
 
-        cursor.execute(sql, transaction_id)
+        cursor.execute(sql, (transaction_id,))
 
         transactions = cursor.fetchone()
 
         return transactions
 
-    except pyodbc.Error as error:
+    except psycopg.Error as error:
         print("get_transaction_by_id failed:", error)
         return None
     
@@ -208,7 +212,7 @@ def delete_transaction_by_id(transaction_id):
     sql = """
         DELETE
         FROM Transactions
-        WHERE TransactionID = ?
+        WHERE TransactionID = %s
     """
 
     connection = create_connection()
@@ -221,7 +225,7 @@ def delete_transaction_by_id(transaction_id):
     try:
         cursor = connection.cursor()
 
-        cursor.execute(sql, transaction_id)
+        cursor.execute(sql, (transaction_id,))
 
         if cursor.rowcount == 0:
             return False
@@ -229,7 +233,7 @@ def delete_transaction_by_id(transaction_id):
         connection.commit()
         return True
 
-    except pyodbc.Error as error:
+    except psycopg.Error as error:
         print("Delete failed:", error)
         connection.rollback()
         return False
