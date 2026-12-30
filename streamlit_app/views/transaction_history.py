@@ -2,9 +2,315 @@ import pandas as pd
 import streamlit as st
 
 from database.transactions import (
+    delete_transaction_by_id,
     get_transactions,
-    get_transaction_by_id
+    get_transaction_by_id,
+    update_transaction
 )
+
+CATEGORIES = {
+    "Income": [
+        "Allowance",
+        "Scholarship",
+        "Salary",
+        "Other Income"
+    ],
+    "Expense": [
+        "Food",
+        "Beverage",
+        "Transport",
+        "Entertainment",
+        "Other Expense"
+    ]
+}
+
+
+def format_amount(value):
+
+    digits = "".join(filter(str.isdigit, value))
+
+    if digits == "":
+        return "0.00"
+
+    return f"{int(digits) / 100:.2f}"
+
+
+def update_edit_amount():
+
+    st.session_state.edit_amount_input = format_amount(
+        st.session_state.edit_amount_input
+    )
+
+
+def handle_edit_type_change():
+
+    new_type = st.session_state.edit_transaction_type
+    options  = CATEGORIES.get(new_type, [])
+
+    if st.session_state.edit_category not in options:
+        st.session_state.edit_category = options[0] if options else ""
+
+
+def cancel_edit_confirmation():
+    st.session_state.edit_pending_confirmation = False
+
+
+@st.dialog("Edit Transaction", width = "large")
+def edit_transaction_dialog(
+    transaction_id,
+    current_type,
+    current_category,
+    current_amount,
+    current_date,
+    current_description
+):
+
+    # Load the selected transaction into the edit form whenever
+    # the selection changes or the form was just saved/reset.
+
+    if (
+        st.session_state.get("edit_loaded_id") != transaction_id
+        or st.session_state.get("reset_edit_form", False)
+    ):
+        st.session_state.edit_transaction_type  = current_type
+        st.session_state.edit_category          = current_category
+        st.session_state.edit_amount_input      = f"{float(current_amount):.2f}"
+        st.session_state.edit_transaction_date  = current_date
+        st.session_state.edit_description       = current_description or ""
+
+        st.session_state.edit_validation_attempted = False
+        st.session_state.edit_pending_confirmation = False
+        st.session_state.reset_edit_form           = False
+        st.session_state.edit_loaded_id            = transaction_id
+
+    col1, col2 = st.columns(2)
+
+    with col1, st.container(key = "edit_transaction_type_container"):
+        edit_type = st.selectbox(
+            "Transaction Type",
+            ["Income", "Expense"],
+            key        = "edit_transaction_type",
+            on_change  = handle_edit_type_change
+        )
+
+    with col2:
+        edit_category_options = list(CATEGORIES.get(edit_type, []))
+
+        if (
+            edit_type == current_type
+            and current_category
+            and current_category not in edit_category_options
+        ):
+            edit_category_options.insert(0, current_category)
+
+        with st.container(key = "edit_category_container"):
+            edit_category = st.selectbox(
+                "Category",
+                edit_category_options if edit_category_options else [""],
+                key = "edit_category"
+            )
+
+    col3, col4 = st.columns(2)
+
+    with col3, st.container(key = "edit_amount_input_container"):
+        edit_amount_input = st.text_input(
+            "Amount (RM)",
+            placeholder = "0.00",
+            key         = "edit_amount_input",
+            on_change   = update_edit_amount
+        )
+
+    with col4:
+        edit_date = st.date_input(
+            "Transaction Date",
+            key = "edit_transaction_date"
+        )
+
+    edit_description = st.text_input(
+        "Description",
+        placeholder = "Enter transaction details...",
+        key         = "edit_description"
+    )
+
+    edit_amount = float(edit_amount_input) if edit_amount_input else 0.00
+
+    edit_type_invalid     = edit_type == ""
+    edit_category_invalid = edit_category == ""
+    edit_amount_invalid   = edit_amount <= 0
+
+    def show_edit_validation():
+        st.session_state.edit_validation_attempted = True
+
+    if st.button(
+        "Save Changes",
+        key      = "save_edit_button",
+        on_click = show_edit_validation
+    ):
+        is_valid = not (
+            edit_type_invalid or
+            edit_category_invalid or
+            edit_amount_invalid
+        )
+
+        if is_valid:
+            st.session_state.edit_pending_confirmation = True
+        else:
+            st.error("Please complete all required fields.")
+
+    if st.session_state.get("edit_pending_confirmation", False):
+
+        st.warning("Are you sure you want to update this transaction?")
+
+        confirm_col1, confirm_col2 = st.columns(2)
+
+        with confirm_col1:
+            if st.button("Yes, update", key = "confirm_edit_button"):
+
+                success = update_transaction(
+                    transaction_id,
+                    edit_type,
+                    edit_category,
+                    edit_amount,
+                    edit_date,
+                    edit_description
+                )
+
+                if success:
+                    st.session_state.edit_pending_confirmation = False
+                    st.session_state.edit_validation_attempted = False
+                    st.session_state.edit_success              = True
+                    st.session_state.reset_edit_form           = True
+                    st.rerun()
+                else:
+                    st.error("Failed to update transaction.")
+
+        with confirm_col2:
+            st.button(
+                "No, cancel",
+                key      = "cancel_edit_button",
+                on_click = cancel_edit_confirmation
+            )
+
+    edit_error_selectors = []
+
+    if st.session_state.get("edit_validation_attempted", False):
+
+        if edit_type_invalid:
+            edit_error_selectors.append(
+                ".st-key-edit_transaction_type_container "
+                "[data-testid = 'stSelectbox'] "
+                ".react-aria-ComboBox [role = 'group']"
+            )
+
+        if edit_category_invalid:
+            edit_error_selectors.append(
+                ".st-key-edit_category_container "
+                "[data-testid = 'stSelectbox'] "
+                ".react-aria-ComboBox [role = 'group']"
+            )
+
+        if edit_amount_invalid:
+            edit_error_selectors.append(
+                ".st-key-edit_amount_input_container "
+                "[data-testid='stTextInput'] input"
+            )
+
+    if edit_error_selectors:
+
+        edit_css = ", ".join(edit_error_selectors)
+
+        st.markdown(
+            f"""
+            <style>
+            {edit_css} {{
+                border: 2px solid red !important;
+                border-radius: 0.5rem;
+            }}
+            </style>
+            """,
+            unsafe_allow_html = True
+        )
+
+
+@st.dialog("Delete Transaction", width = "small")
+def delete_transaction_dialog(transaction_id):
+
+    selected_transaction = get_transaction_by_id(int(transaction_id))
+
+    if selected_transaction is None:
+        st.error("Unable to load the selected transaction.")
+        return
+
+    (
+        transaction_id,
+        transaction_type,
+        category,
+        amount,
+        transaction_date,
+        description
+    ) = selected_transaction
+
+    st.warning("Are you sure you want to delete this transaction?")
+
+    st.markdown(
+        f"""
+        - **ID:** {transaction_id}
+        - **Type:** {transaction_type}
+        - **Category:** {category}
+        - **Amount:** RM {float(amount):.2f}
+        - **Date:** {pd.to_datetime(transaction_date).strftime('%d %b %Y')}
+        - **Description:** {description or '-'}
+        """
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        if st.button(
+            "Yes, delete",
+            key  = "confirm_delete_button",
+            type = "primary"
+        ):
+            if delete_transaction_by_id(int(transaction_id)):
+                st.session_state.delete_success = True
+                st.rerun()
+            else:
+                st.error("Failed to delete transaction.")
+
+    with col2:
+        if st.button("No, cancel", key = "cancel_delete_button"):
+            st.rerun()
+
+
+def open_edit_transaction(transaction_id):
+
+    selected_transaction = get_transaction_by_id(int(transaction_id))
+
+    if selected_transaction is None:
+        st.session_state.edit_load_error = True
+        return
+
+    (
+        transaction_id,
+        current_type,
+        current_category,
+        current_amount,
+        current_date,
+        current_description
+    ) = selected_transaction
+
+    current_date = pd.to_datetime(current_date).date()
+
+    st.session_state.edit_loaded_id = None
+
+    edit_transaction_dialog(
+        transaction_id,
+        current_type,
+        current_category,
+        current_amount,
+        current_date,
+        current_description
+    )
 
 
 def transaction_history(df):
@@ -190,66 +496,63 @@ def transaction_history(df):
 
     st.caption(f"Showing {len(history_df)} transactions")
 
-    st.dataframe(
-        history_df,
-        column_config       = {
-            "Amount": st.column_config.NumberColumn(
-                "Amount (RM)",
-                format = "RM %.2f"
-            )
-        },
-        use_container_width = True,
-        hide_index          = True
-    )
-
-    st.subheader("Edit Transactions")
-
     if not history_df.empty:
 
-        selected_id = st.selectbox(
-            "Get Specified Transaction",
-            options = history_df["ID"],
-            format_func = lambda x: (
-                f"ID {x} | "
-                f"{history_df.loc[history_df['ID'] == x, 'Date'].iloc[0]:%d %b %Y} | "
-                f"{history_df.loc[history_df['ID'] == x, 'Transaction Type'].iloc[0]} | "
-                f"{history_df.loc[history_df['ID'] == x, 'Category'].iloc[0]} | "
-                f"RM{history_df.loc[history_df['ID'] == x, 'Amount'].iloc[0]:.2f}"
-            )
+        display_df = history_df.copy()
+        display_df["Actions"] = [
+            [":material/edit: Edit", ":material/delete: Delete"]
+            for _ in range(len(display_df))
+        ]
+
+        def handle_transaction_action():
+            click = st.session_state.get("transaction_action_click")
+
+            if click is None:
+                return
+
+            row_index = click["row"]
+            label     = click["label"]
+
+            transaction_id = history_df.iloc[row_index]["ID"]
+
+            if "Edit" in label:
+                open_edit_transaction(transaction_id)
+            elif "Delete" in label:
+                delete_transaction_dialog(int(transaction_id))
+
+        st.dataframe(
+            display_df,
+            column_config       = {
+                "Amount": st.column_config.NumberColumn(
+                    "Amount (RM)",
+                    format = "RM %.2f"
+                ),
+                "Actions": st.column_config.ButtonColumn(
+                    "",
+                    width     = "small",
+                    alignment = "center",
+                    type      = "tertiary",
+                    on_click  = handle_transaction_action,
+                    key       = "transaction_action_click"
+                )
+            },
+            use_container_width = True,
+            hide_index          = True
         )
-
-        selected_transaction = get_transaction_by_id(int(selected_id))
-
-        with st.container(border=True):
-        
-            st.markdown("#### Selected Transaction Details")
-
-            selected_df = pd.DataFrame(
-                [tuple(selected_transaction)],
-                columns = [
-                    "ID",
-                    "Transaction Type",
-                    "Category",
-                    "Amount",
-                    "Date",
-                    "Description"
-                ]
-            )
-
-            st.dataframe(
-                selected_df,
-                column_config = {
-                    "Amount": st.column_config.NumberColumn(
-                        "Amount (RM)",
-                        format = "RM %.2f"
-                    )
-                },
-                use_container_width = True,
-                hide_index = True
-            )
 
     else:
         st.info("No transactions available.")
+
+    if st.session_state.pop("edit_load_error", False):
+        st.error("Unable to load the selected transaction.")
+
+    if st.session_state.get("edit_success", False):
+        st.success("Transaction updated successfully!")
+        st.session_state.edit_success = False
+
+    if st.session_state.get("delete_success", False):
+        st.success("Transaction deleted successfully!")
+        st.session_state.delete_success = False
 
 
 transactions = get_transactions()
