@@ -34,7 +34,11 @@
 
     .stButton > button,
     .stDownloadButton > button {
-        width: 100%;
+        width: 100% !important;
+    }
+
+    [class*="st-key-metric_card_"] [class*="st-key-toggle_"] button {
+        width: 2rem !important;
     }
 
     [data-testid="stDataFrame"] {
@@ -47,5 +51,148 @@
 
     div[role="dialog"] {
         padding: 1rem !important;
+    }
+
+    .ft-page-header {
+        margin-bottom: 1rem;
+    }
+
+    .ft-page-title {
+        font-size: 1.45rem;
+        gap: 0.45rem;
+    }
+
+    .ft-page-icon {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .ft-page-icon .ft-mat {
+        font-size: 1.15rem;
+    }
+
+    .ft-page-subtitle {
+        font-size: 0.84rem;
+    }
+
+    .ft-section-title {
+        font-size: 1rem;
+    }
+
+    [class*="st-key-card_"] {
+        padding: 0.9rem 1rem !important;
+        border-radius: 16px !important;
+    }
+
+    .st-key-card_add_form {
+        max-width: 100%;
+    }
+
+    [class*="st-key-metric_card_"] {
+        padding: 0.9rem 1rem !important;
+        border-radius: 16px !important;
+    }
+
+    .ft-metric-head {
+        min-height: 2rem;
+        gap: 0.5rem;
+        padding-right: 2rem;
+    }
+
+    .ft-metric-icon {
+        width: 2rem;
+        height: 2rem;
+        border-radius: 10px;
+    }
+
+    .ft-metric-icon .ft-mat {
+        font-size: 1.15rem;
+    }
+
+    .ft-metric-title {
+        font-size: 0.82rem;
+    }
+
+    .ft-metric-value {
+        margin-top: 0.65rem;
+        font-size: 1.55rem;
+    }
+
+    .ft-metric-delta {
+        font-size: 0.72rem;
+    }
+
+    [class*="st-key-metric_card_"] [class*="st-key-toggle_"] {
+        top: 0.55rem;
+        right: 0.55rem;
+    }
+
+    .st-key-ft_hero {
+        padding: 1.1rem 1.15rem !important;
+        border-radius: 18px !important;
+        margin-bottom: 0.5rem;
+    }
+
+    .ft-hero-greeting {
+        font-size: 1.3rem;
+        gap: 0.5rem;
+    }
+
+    .ft-hero-icon {
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 12px;
+    }
+
+    .ft-hero-icon .ft-mat {
+        font-size: 1.25rem;
+    }
+
+    .ft-hero-sub {
+        font-size: 0.85rem;
+    }
+
+    .ft-hero-date {
+        margin-top: 0.75rem;
+        font-size: 0.76rem;
+    }
+
+    .ft-tx-row {
+        gap: 0.55rem;
+        padding: 0.55rem 0.3rem;
+    }
+
+    .ft-tx-icon {
+        width: 2.1rem;
+        height: 2.1rem;
+        border-radius: 10px;
+    }
+
+    .ft-tx-title {
+        font-size: 0.86rem;
+    }
+
+    .ft-tx-sub {
+        font-size: 0.73rem;
+    }
+
+    .ft-tx-amount {
+        font-size: 0.82rem;
+    }
+
+    .ft-insight-row {
+        padding: 0.65rem 0.7rem 0.65rem 0.85rem;
+    }
+
+    .ft-insight-title {
+        font-size: 0.83rem;
+    }
+
+    .ft-insight-text {
+        font-size: 0.76rem;
+    }
+
+    .st-key-card_history_filters [data-testid="stWidgetLabel"] p {
+        font-size: 0.78rem;
     }
 }

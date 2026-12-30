@@ -17,6 +17,7 @@ def _apply_theme(chart):
 
     return (
         chart
+        .configure(background = "transparent")
         .configure_view(strokeWidth = 0)
         .configure_axis(
             grid          = True,

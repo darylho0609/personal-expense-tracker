@@ -131,6 +131,7 @@ def dashboard():
             card_key        = "dashboard_income",
             delta_text      = f"{income_delta} vs {previous_label}" if income_delta else None,
             delta_direction = delta_direction(summary["income_delta"], True),
+            delta_icon      = "trending_up" if (summary["income_delta"] or 0) >= 0 else "trending_down",
         )
 
     with col2:
@@ -142,6 +143,7 @@ def dashboard():
             card_key        = "dashboard_expense",
             delta_text      = f"{expense_delta} vs {previous_label}" if expense_delta else None,
             delta_direction = delta_direction(summary["expense_delta"], False),
+            delta_icon      = "trending_up" if (summary["expense_delta"] or 0) >= 0 else "trending_down",
         )
 
     with col3:
@@ -153,6 +155,7 @@ def dashboard():
             card_key        = "dashboard_balance",
             delta_text      = f"{net_delta} vs {previous_label}" if net_delta else None,
             delta_direction = delta_direction(summary["net_delta"], True),
+            delta_icon      = "trending_up" if (summary["net_delta"] or 0) >= 0 else "trending_down",
         )
 
     with col4:

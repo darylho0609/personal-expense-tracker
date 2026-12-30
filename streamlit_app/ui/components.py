@@ -88,6 +88,7 @@ def metric_card(
     card_key="card",
     delta_text=None,
     delta_direction=None,
+    delta_icon=None,
     hidden=False,
     toggle_key=None,
     on_click=None,
@@ -99,7 +100,7 @@ def metric_card(
 
     if delta_text:
         direction = delta_direction or "neutral"
-        delta_icon = {
+        icon_name = delta_icon or {
             "positive": "trending_up",
             "negative": "trending_down",
             "neutral": "remove",
@@ -107,7 +108,7 @@ def metric_card(
 
         delta_html = (
             f'<div class="ft-metric-delta ft-delta-{direction}">'
-            f'{material_icon(delta_icon)}<span>{html.escape(str(delta_text))}</span>'
+            f'{material_icon(icon_name)}<span>{html.escape(str(delta_text))}</span>'
             f'</div>'
         )
 
@@ -164,16 +165,14 @@ def recent_transactions_list(df):
         sub_text = " · ".join(sub_parts)
 
         rows.append(
-            f"""
-            <div class="ft-tx-row">
-                <div class="ft-tx-icon">{material_icon(category_icon(row["Category"]))}</div>
-                <div class="ft-tx-main">
-                    <div class="ft-tx-title">{category}</div>
-                    <div class="ft-tx-sub">{sub_text}</div>
-                </div>
-                <div class="ft-tx-amount {amount_class}">{sign}{format_currency(amount)}</div>
-            </div>
-            """
+            f'<div class="ft-tx-row">'
+            f'<div class="ft-tx-icon">{material_icon(category_icon(row["Category"]))}</div>'
+            f'<div class="ft-tx-main">'
+            f'<div class="ft-tx-title">{category}</div>'
+            f'<div class="ft-tx-sub">{sub_text}</div>'
+            f'</div>'
+            f'<div class="ft-tx-amount {amount_class}">{sign}{format_currency(amount)}</div>'
+            f'</div>'
         )
 
     st.markdown(
@@ -188,15 +187,13 @@ def insights_list(insights):
     for insight in insights:
         tone = insight.get("tone", "neutral")
         rows.append(
-            f"""
-            <div class="ft-insight-row ft-insight-{tone}">
-                <div class="ft-insight-icon">{material_icon(insight["icon"])}</div>
-                <div class="ft-insight-main">
-                    <div class="ft-insight-title">{html.escape(insight["title"])}</div>
-                    <div class="ft-insight-text">{html.escape(insight["text"])}</div>
-                </div>
-            </div>
-            """
+            f'<div class="ft-insight-row ft-insight-{tone}">'
+            f'<div class="ft-insight-icon">{material_icon(insight["icon"])}</div>'
+            f'<div class="ft-insight-main">'
+            f'<div class="ft-insight-title">{html.escape(insight["title"])}</div>'
+            f'<div class="ft-insight-text">{html.escape(insight["text"])}</div>'
+            f'</div>'
+            f'</div>'
         )
 
     st.markdown(

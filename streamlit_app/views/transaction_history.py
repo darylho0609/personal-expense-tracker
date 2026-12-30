@@ -331,7 +331,7 @@ def transaction_history(df):
             icon = "filter_list",
         )
 
-        col1, col2, col3, col4, col5 = st.columns(5)
+        col1, col2, col3, col4, col5 = st.columns([1, 1, 1, 1, 1.45])
 
         with col1:
             id_filter_type = st.selectbox(
