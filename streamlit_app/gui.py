@@ -14,7 +14,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 st.set_page_config(
     page_title = "Personal Expense Tracker",
-    page_icon  = "💰",
+    page_icon  = ":material/savings:",
     layout     = "wide"
 )
 
@@ -23,6 +23,10 @@ st.set_page_config(
 st.markdown(
     """
     <style>
+    h1, h2 {
+        text-align: center;
+    }
+
     @media (max-width: 768px) {
         .block-container {
             padding-left: 0.75rem !important;
@@ -133,10 +137,7 @@ def check_password():
         else:
             st.session_state.login_error = True
 
-    st.markdown(
-        "<h2 style = 'text-align: center;'>💰 Personal Expense Tracker</h2>",
-        unsafe_allow_html = True
-    )
+    st.markdown("## :material/savings: Personal Expense Tracker")
 
     st.text_input(
         "Password",
@@ -162,7 +163,7 @@ pages = {
         st.Page(
             "views/home.py",
             title = "Home",
-            icon = "🏠",
+            icon = ":material/home:",
             default = True
         )
     ],
@@ -171,19 +172,19 @@ pages = {
         st.Page(
             "views/add_transaction.py",
             title = "Add Transaction",
-            icon = "➕"
+            icon = ":material/add:"
         ),
 
         st.Page(
             "views/transaction_history.py",
             title = "Transaction History",
-            icon = "📋"
+            icon = ":material/receipt_long:"
         ),
 
         st.Page(
             "views/financial_summary.py",
             title = "Financial Summary",
-            icon = "📊"
+            icon = ":material/bar_chart:"
         )
     ]
 }

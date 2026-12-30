@@ -73,10 +73,7 @@ def financial_summary(df):
 
     st.markdown(SUMMARY_CSS, unsafe_allow_html = True)
 
-    st.markdown(
-        "<h2 style = 'text-align: center;'>📊 Financial Summary</h2>",
-        unsafe_allow_html = True
-    )
+    st.markdown("## :material/bar_chart: Financial Summary")
 
     st.markdown(
         "<p class = 'summary-subtitle'>Track your income, expenses and balance over time.</p>",
@@ -125,9 +122,10 @@ def financial_summary(df):
 
         with col3:
             st.button(
-                "👁️ Show All" if all_hidden else "🙈 Hide All",
-                key               = "toggle_all",
-                on_click          = toggle_all_visibility,
+                "Show All" if all_hidden else "Hide All",
+                icon                = ":material/visibility:" if all_hidden else ":material/visibility_off:",
+                key                 = "toggle_all",
+                on_click            = toggle_all_visibility,
                 use_container_width = True
             )
 
@@ -168,11 +166,12 @@ def financial_summary(df):
 
             with button_col:
                 st.button(
-                    "🙈" if st.session_state.hide_income else "👁️",
-                    key  = "toggle_income",
-                    help = "Show or hide Total Income",
+                    "",
+                    icon     = ":material/visibility_off:" if st.session_state.hide_income else ":material/visibility:",
+                    key      = "toggle_income",
+                    help     = "Show or hide Total Income",
                     on_click = toggle_visibility,
-                    args = ("hide_income",)
+                    args     = ("hide_income",)
                 )
 
             income_value = (
@@ -202,11 +201,12 @@ def financial_summary(df):
 
             with button_col:
                 st.button(
-                    "🙈" if st.session_state.hide_expense else "👁️",
-                    key  = "toggle_expense",
-                    help = "Show or hide Total Expense",
+                    "",
+                    icon     = ":material/visibility_off:" if st.session_state.hide_expense else ":material/visibility:",
+                    key      = "toggle_expense",
+                    help     = "Show or hide Total Expense",
                     on_click = toggle_visibility,
-                    args = ("hide_expense",)
+                    args     = ("hide_expense",)
                 )
 
             expense_value = (
@@ -236,11 +236,12 @@ def financial_summary(df):
 
             with button_col:
                 st.button(
-                    "🙈" if st.session_state.hide_balance else "👁️",
-                    key  = "toggle_balance",
-                    help = "Show or hide Net Balance",
+                    "",
+                    icon     = ":material/visibility_off:" if st.session_state.hide_balance else ":material/visibility:",
+                    key      = "toggle_balance",
+                    help     = "Show or hide Net Balance",
                     on_click = toggle_visibility,
-                    args = ("hide_balance",)
+                    args     = ("hide_balance",)
                 )
 
             balance_value = (

@@ -55,7 +55,7 @@ def cancel_edit_confirmation():
     st.session_state.edit_pending_confirmation = False
 
 
-@st.dialog("Edit Transaction", width = "large")
+@st.dialog("Edit Transaction", icon = ":material/edit:", width = "large")
 def edit_transaction_dialog(
     transaction_id,
     current_type,
@@ -232,7 +232,7 @@ def edit_transaction_dialog(
         )
 
 
-@st.dialog("Delete Transaction", width = "small")
+@st.dialog("Delete Transaction", icon = ":material/delete:", width = "small")
 def delete_transaction_dialog(transaction_id):
 
     selected_transaction = get_transaction_by_id(int(transaction_id))

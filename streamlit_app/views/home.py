@@ -2,10 +2,7 @@ import streamlit as st
 
 # Main Page
 
-st.markdown(
-    "<h1 style = 'text-align: center;'>💰 Personal Expense Tracker</h1>",
-    unsafe_allow_html = True
-)
+st.markdown("# :material/savings: Personal Expense Tracker")
 
 st.markdown(
     "<p style = 'text-align: center;'>Welcome to your personal finance system!</p>",
