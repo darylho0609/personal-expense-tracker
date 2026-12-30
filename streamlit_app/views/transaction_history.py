@@ -315,10 +315,7 @@ def open_edit_transaction(transaction_id):
 
 def transaction_history(df):
 
-    st.markdown(
-        "<h2 style = 'text-align: center;'>Transaction History</h2>",
-        unsafe_allow_html = True
-    )
+    st.markdown("## :material/receipt_long: Transaction History")
 
     # Filter Transactions
 

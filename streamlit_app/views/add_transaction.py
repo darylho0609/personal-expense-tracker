@@ -38,10 +38,7 @@ def add_transaction():
         st.session_state.validation_attempted = False
         st.session_state.reset_transaction    = False
 
-    st.markdown(
-        "<h2 style = 'text-align: center;'>Add Transaction</h2>",
-        unsafe_allow_html = True
-    )
+    st.markdown("## :material/add: Add Transaction")
 
     categories = {
         "": [""],
