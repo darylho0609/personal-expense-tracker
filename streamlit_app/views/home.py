@@ -171,72 +171,69 @@ def dashboard():
             variant         = "savings",
             icon            = "percent",
             card_key        = "dashboard_savings",
-            delta_text      = f"of {summary['month_label']} income",
+            delta_text      = "of this month's income",
             delta_direction = "neutral",
+            delta_icon      = "",
         )
 
     # Charts
 
     trend_col, category_col = st.columns([1.65, 1])
 
-    with trend_col:
-        with st.container(border = True, key = "card_dashboard_trend"):
-            section_header(
-                "Income vs Expenses",
-                icon     = "show_chart",
-                subtitle = "Last 6 months",
+    with trend_col, st.container(border = True, key = "card_dashboard_trend"):
+        section_header(
+            "Income vs Expenses",
+            icon     = "show_chart",
+            subtitle = "Last 6 months",
+        )
+        st.altair_chart(
+            monthly_trend_chart(trend_df),
+            width = "stretch",
+        )
+
+    with category_col, st.container(border = True, key = "card_dashboard_category"):
+        section_header(
+            "Spending Distribution",
+            icon     = "donut_large",
+            subtitle = summary["month_label"],
+        )
+
+        if category_df.empty:
+            st.markdown(
+                '<div class="ft-empty-state">No expense data for this month yet.</div>',
+                unsafe_allow_html = True,
             )
+        else:
             st.altair_chart(
-                monthly_trend_chart(trend_df),
+                category_donut_chart(category_df),
                 width = "stretch",
             )
-
-    with category_col:
-        with st.container(border = True, key = "card_dashboard_category"):
-            section_header(
-                "Spending Distribution",
-                icon     = "donut_large",
-                subtitle = summary["month_label"],
-            )
-
-            if category_df.empty:
-                st.markdown(
-                    '<div class="ft-empty-state">No expense data for this month yet.</div>',
-                    unsafe_allow_html = True,
-                )
-            else:
-                st.altair_chart(
-                    category_donut_chart(category_df),
-                    width = "stretch",
-                )
 
     # Recent transactions and insights
 
     recent_col, insights_col = st.columns([1.55, 1])
 
-    with recent_col:
-        with st.container(border = True, key = "card_dashboard_recent"):
-            section_header(
-                "Recent Transactions",
-                icon     = "receipt_long",
-                subtitle = "Latest activity",
-            )
-            recent_transactions_list(recent_df)
-            st.page_link(
-                "views/transaction_history.py",
-                label               = "View all transactions",
-                icon                = ":material/arrow_forward:",
-                use_container_width = True,
-            )
+    with recent_col, st.container(border = True, key = "card_dashboard_recent"):
+        section_header(
+            "Recent Transactions",
+            icon     = "receipt_long",
+            subtitle = "Latest activity",
+        )
+        recent_transactions_list(recent_df)
+        st.page_link(
+            "views/transaction_history.py",
+            label               = "View all transactions",
+            icon                = ":material/arrow_forward:",
+            use_container_width = True,
+        )
 
-    with insights_col:
-        with st.container(border = True, key = "card_dashboard_insights"):
-            section_header(
-                "Financial Insights",
-                icon     = "lightbulb",
-                subtitle = "Quick observations from this month",
-            )
-            insights_list(insights)
+    with insights_col, st.container(border = True, key = "card_dashboard_insights"):
+        section_header(
+            "Financial Insights",
+            icon     = "lightbulb",
+            subtitle = "Quick observations from this month",
+        )
+        insights_list(insights)
 
 
 dashboard()

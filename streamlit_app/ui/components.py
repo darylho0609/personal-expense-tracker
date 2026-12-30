@@ -100,15 +100,21 @@ def metric_card(
 
     if delta_text:
         direction = delta_direction or "neutral"
-        icon_name = delta_icon or {
-            "positive": "trending_up",
-            "negative": "trending_down",
-            "neutral": "remove",
-        }.get(direction, "remove")
+
+        if delta_icon is None:
+            icon_name = {
+                "positive": "trending_up",
+                "negative": "trending_down",
+                "neutral": "remove",
+            }.get(direction, "remove")
+        else:
+            icon_name = delta_icon
+
+        icon_html = material_icon(icon_name) if icon_name else ""
 
         delta_html = (
             f'<div class="ft-metric-delta ft-delta-{direction}">'
-            f'{material_icon(icon_name)}<span>{html.escape(str(delta_text))}</span>'
+            f'{icon_html}<span>{html.escape(str(delta_text))}</span>'
             f'</div>'
         )
 
