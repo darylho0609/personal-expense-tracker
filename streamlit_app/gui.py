@@ -18,6 +18,87 @@ st.set_page_config(
     layout     = "wide"
 )
 
+# Mobile Responsive Layout
+
+st.markdown(
+    """
+    <style>
+    @media (max-width: 768px) {
+        .block-container {
+            padding-left: 0.75rem !important;
+            padding-right: 0.75rem !important;
+            padding-top: 2.5rem !important;
+            padding-bottom: 2rem !important;
+        }
+
+        h1 {
+            font-size: 1.75rem !important;
+            line-height: 1.2 !important;
+        }
+
+        h2 {
+            font-size: 1.4rem !important;
+        }
+
+        h3 {
+            font-size: 1.15rem !important;
+        }
+
+        /* Stack multi-column layouts vertically on small screens */
+        [data-testid="stHorizontalBlock"] {
+            flex-direction: column !important;
+            gap: 0.5rem !important;
+        }
+
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+            flex: 1 1 100% !important;
+            width: 100% !important;
+            min-width: 0 !important;
+        }
+
+        /* Keep the metric title and hide/show button on one row */
+        [class*="st-key-metric_card_"] [data-testid="stHorizontalBlock"] {
+            flex-direction: row !important;
+            align-items: center !important;
+        }
+
+        [class*="st-key-metric_card_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:first-child {
+            flex: 1 1 auto !important;
+            width: auto !important;
+        }
+
+        [class*="st-key-metric_card_"] [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:last-child {
+            flex: 0 0 auto !important;
+            width: auto !important;
+        }
+
+        /* Full-width buttons are easier to tap on mobile */
+        .stButton > button,
+        .stDownloadButton > button {
+            width: 100%;
+        }
+
+        [class*="st-key-metric_card_"] .stButton > button {
+            width: auto;
+        }
+
+        [data-testid="stDataFrame"] {
+            font-size: 0.85rem;
+        }
+
+        [data-testid="stRadio"] > div {
+            flex-wrap: wrap;
+        }
+
+        div[role="dialog"] {
+            padding: 1rem !important;
+        }
+    }
+    </style>
+    """,
+    unsafe_allow_html = True
+)
+
 
 # Authentication
 

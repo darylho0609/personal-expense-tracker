@@ -88,7 +88,7 @@ def financial_summary(df):
             filtered_df["Transaction Type"] == "Income"
         ]["Amount"].sum()
 
-        with st.container(border = True):
+        with st.container(border = True, key = "metric_card_income"):
             metric_col, button_col = st.columns([3, 1])
 
             with metric_col:
@@ -111,7 +111,7 @@ def financial_summary(df):
             filtered_df["Transaction Type"] == "Expense"
         ]["Amount"].sum()
 
-        with st.container(border = True):
+        with st.container(border = True, key = "metric_card_expense"):
             metric_col, button_col = st.columns([3, 1])
 
             with metric_col:
@@ -132,7 +132,7 @@ def financial_summary(df):
     with col3:
         net_balance = total_income - total_expense
 
-        with st.container(border = True):
+        with st.container(border = True, key = "metric_card_balance"):
             metric_col, button_col = st.columns([3, 1])
 
             with metric_col:
