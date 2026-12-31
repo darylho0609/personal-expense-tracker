@@ -3,12 +3,14 @@ import os
 import sys
 from pathlib import Path
 
-import streamlit as st
-
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+
+import streamlit as st
+
+from config import APP_NAME, APP_VERSION
 
 from streamlit_app.ui.components import sidebar_account, sidebar_brand
 from streamlit_app.ui.styles import inject_theme
@@ -16,7 +18,7 @@ from streamlit_app.ui.styles import inject_theme
 # Page Configuration
 
 st.set_page_config(
-    page_title = "Personal Expense Tracker",
+    page_title = f"{APP_NAME} v{APP_VERSION}",
     page_icon  = ":material/savings:",
     layout     = "wide"
 )
@@ -88,6 +90,9 @@ def logout():
 with st.sidebar:
     sidebar_brand()
     sidebar_account(logout)
+
+    st.divider()
+    st.caption(f"{APP_NAME} v{APP_VERSION}")
 
 
 # Navigation
