@@ -38,7 +38,7 @@ def greeting_details():
     return "Good evening", "bedtime"
 
 
-def delta_direction(value, positive_is_good=True):
+def delta_direction(value, positive_is_good = True):
     if value is None:
         return None
 
