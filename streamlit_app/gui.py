@@ -124,6 +124,14 @@ pages = {
             title = "Financial Summary",
             icon = ":material/bar_chart:"
         )
+    ],
+
+    "Manage": [
+        st.Page(
+            "views/accounts.py",
+            title = "Accounts",
+            icon = ":material/account_balance_wallet:"
+        )
     ]
 }
 

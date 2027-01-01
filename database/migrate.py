@@ -24,6 +24,11 @@ MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 UP_SQL_PATH = MIGRATIONS_DIR / f"{MIGRATION_VERSION}.up.sql"
 DOWN_SQL_PATH = MIGRATIONS_DIR / f"{MIGRATION_VERSION}.down.sql"
 
+MIGRATION_LOCK_NAMESPACE = "fintrack"
+MIGRATION_LOCK_RESOURCE = "schema_migrations"
+LOCK_TIMEOUT = "10s"
+STATEMENT_TIMEOUT = "120s"
+
 CORE_BASELINE_FIELDS = (
     "transaction_count",
     "total_income",
@@ -214,6 +219,43 @@ def _json_safe(value):
     return value
 
 
+def _begin_safe_transaction(cursor):
+    """Apply transaction-local timeouts and a cross-process advisory lock."""
+    cursor.execute(
+        "SELECT set_config('lock_timeout', %s, true);",
+        (LOCK_TIMEOUT,),
+    )
+    cursor.execute(
+        "SELECT set_config('statement_timeout', %s, true);",
+        (STATEMENT_TIMEOUT,),
+    )
+    cursor.execute(
+        "SELECT pg_advisory_xact_lock(hashtext(%s), hashtext(%s));",
+        (MIGRATION_LOCK_NAMESPACE, MIGRATION_LOCK_RESOURCE),
+    )
+
+
+def _applied_schema_issues(schema):
+    issues = []
+
+    if not schema["accounts_table"]:
+        issues.append("Accounts table is missing")
+
+    if not schema["account_id_column_exists"]:
+        issues.append("Transactions.AccountID is missing")
+
+    if schema["account_id_nullable"] != "NO":
+        issues.append("Transactions.AccountID is not NOT NULL")
+
+    if not schema["foreign_key_exists"]:
+        issues.append("Transactions -> Accounts foreign key is missing")
+
+    if not schema["account_id_index_exists"]:
+        issues.append("Transactions.AccountID index is missing")
+
+    return issues
+
+
 def preflight():
     connection = create_connection()
 
@@ -276,6 +318,7 @@ def up(confirm=False):
 
     try:
         cursor = connection.cursor()
+        _begin_safe_transaction(cursor)
 
         cursor.execute("SELECT to_regclass('public.schema_migrations');")
         migrations_table = cursor.fetchone()[0]
@@ -287,10 +330,22 @@ def up(confirm=False):
             )
 
             if cursor.fetchone()[0] > 0:
+                schema = _schema_check(cursor)
+                issues = _applied_schema_issues(schema)
+
+                if issues:
+                    raise MigrationError(
+                        "Migration registry says version "
+                        f"'{MIGRATION_VERSION}' is applied, but the actual "
+                        "database structure is inconsistent: "
+                        + "; ".join(issues)
+                    )
+
                 connection.rollback()
                 return {
                     "status": "already_applied",
                     "version": MIGRATION_VERSION,
+                    "schema": schema,
                 }
 
         before = _baseline(cursor)
@@ -403,6 +458,7 @@ def down(confirm=False):
 
     try:
         cursor = connection.cursor()
+        _begin_safe_transaction(cursor)
         cursor.execute(sql)
         connection.commit()
 

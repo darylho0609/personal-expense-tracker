@@ -31,13 +31,13 @@ FROM Transactions;
 SELECT table_name
 FROM information_schema.tables
 WHERE table_schema = 'public'
-  AND table_name IN ('Accounts', 'schema_migrations')
+  AND table_name IN ('accounts', 'schema_migrations')
 ORDER BY table_name;
 
 SELECT column_name, data_type, is_nullable
 FROM information_schema.columns
 WHERE table_schema = 'public'
-  AND table_name = 'Transactions'
+  AND table_name = 'transactions'
 ORDER BY ordinal_position;
 
 -- ===========================================================================
@@ -59,6 +59,11 @@ WHERE a.AccountID IS NULL;
 SELECT COUNT(*) AS invalid_account_type_count
 FROM Accounts
 WHERE AccountType NOT IN ('Cash', 'Bank', 'E-Wallet', 'Credit', 'Other');
+
+-- Must return 0.
+SELECT COUNT(*) AS blank_account_name_count
+FROM Accounts
+WHERE LENGTH(BTRIM(AccountName)) = 0;
 
 -- ===========================================================================
 -- POST-MIGRATION BALANCE VALIDATION
@@ -115,28 +120,27 @@ account_totals AS (
         COALESCE(SUM(OpeningBalance), 0) AS total_opening_balance
     FROM Accounts
 ),
-balance_totals AS (
+account_balances AS (
     SELECT
-        COALESCE(SUM(
-            a.OpeningBalance
+        a.AccountID,
+        a.OpeningBalance
             + COALESCE(SUM(
                 CASE
                     WHEN t.TransactionType = 'Income' THEN t.Amount
                     WHEN t.TransactionType = 'Expense' THEN -t.Amount
                     ELSE 0
                 END
-            ), 0)
-        ), 0) AS sum_of_account_balances
+            ), 0) AS current_balance
     FROM Accounts AS a
     LEFT JOIN Transactions AS t ON t.AccountID = a.AccountID
-    GROUP BY a.AccountID
+    GROUP BY a.AccountID, a.OpeningBalance
 )
 SELECT
     tt.transaction_net,
     at.total_opening_balance,
     tt.transaction_net + at.total_opening_balance AS expected_total_balance,
-    (SELECT COALESCE(SUM(sum_of_account_balances), 0) FROM balance_totals) AS sum_of_account_balances,
-    (SELECT COALESCE(SUM(sum_of_account_balances), 0) FROM balance_totals)
+    (SELECT COALESCE(SUM(current_balance), 0) FROM account_balances) AS sum_of_account_balances,
+    (SELECT COALESCE(SUM(current_balance), 0) FROM account_balances)
         = tt.transaction_net + at.total_opening_balance AS balances_reconcile
 FROM transaction_totals AS tt
 CROSS JOIN account_totals AS at;
@@ -150,7 +154,8 @@ FROM pg_constraint
 WHERE LOWER(conname) IN (
     'fk_transactions_accounts',
     'ck_accounts_accounttype',
-    'ck_accounts_openingbalancerange'
+    'ck_accounts_openingbalancerange',
+    'ck_accounts_accountnamenotblank'
 )
 ORDER BY conname;
 

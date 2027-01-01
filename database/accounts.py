@@ -805,15 +805,24 @@ def delete_account(account_id, target_account_id=None):
     if transaction_count is None:
         raise AccountError("Unable to count account transactions.")
 
-    if transaction_count > 0:
-        if target_account_id is None:
-            raise AccountInUseError(
-                f"Account '{account['account_name']}' has "
-                f"{transaction_count} transaction(s). Choose another account "
-                "to move them into before deleting this account."
-            )
-
+    # If a destination is supplied, always merge so a non-zero Opening
+    # Balance is transferred even when the account has no transactions.
+    if target_account_id is not None:
         return merge_accounts(account_id, target_account_id)
+
+    if transaction_count > 0:
+        raise AccountInUseError(
+            f"Account '{account['account_name']}' has "
+            f"{transaction_count} transaction(s). Choose another account "
+            "to move them into before deleting this account."
+        )
+
+    if account["opening_balance"] != 0:
+        raise AccountInUseError(
+            f"Account '{account['account_name']}' has an Opening Balance of "
+            f"RM {account['opening_balance']:.2f}. Choose another account to "
+            "move the balance into before deleting this account."
+        )
 
     connection = _connect()
     cursor = None

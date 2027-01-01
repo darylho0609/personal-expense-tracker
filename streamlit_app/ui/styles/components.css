@@ -557,3 +557,126 @@
         height: 100%;
     }
 }
+
+/* Account overview */
+
+.ft-account-overview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.ft-account-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0.65rem;
+    border-radius: 12px;
+    border-bottom: 1px solid var(--ft-border);
+}
+
+.ft-account-row:last-child {
+    border-bottom: none;
+}
+
+.ft-account-row.ft-account-head {
+    padding-top: 0.15rem;
+    padding-bottom: 0.45rem;
+    color: var(--ft-text-dim);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+.ft-account-main {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+}
+
+.ft-account-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 12px;
+    color: var(--ft-primary);
+    background: rgba(108, 140, 255, 0.12);
+    border: 1px solid var(--ft-border);
+}
+
+.ft-account-name {
+    color: var(--ft-text);
+    font-size: 0.92rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.ft-account-meta {
+    color: var(--ft-text-dim);
+    font-size: 0.76rem;
+}
+
+.ft-account-badge {
+    display: inline-flex;
+    margin-left: 0.45rem;
+    padding: 0.08rem 0.42rem;
+    border-radius: 999px;
+    color: var(--ft-warning);
+    background: rgba(251, 191, 36, 0.10);
+    border: 1px solid rgba(251, 191, 36, 0.28);
+    font-size: 0.66rem;
+    font-weight: 650;
+    vertical-align: middle;
+}
+
+.ft-account-balance {
+    color: var(--ft-balance);
+    font-size: 0.95rem;
+    font-weight: 700;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.ft-account-balance-negative {
+    color: var(--ft-expense);
+}
+
+.ft-account-row.ft-account-archived {
+    opacity: 0.78;
+}
+
+.ft-account-row.ft-account-total {
+    margin-top: 0.35rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--ft-border-strong);
+    color: var(--ft-text);
+    font-weight: 750;
+}
+
+.ft-account-row.ft-account-total > div:last-child {
+    color: var(--ft-balance);
+    font-size: 1.05rem;
+    text-align: right;
+}
+
+.st-key-card_dashboard_accounts {
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 640px) {
+    .ft-account-row {
+        gap: 0.5rem;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+    }
+
+    .ft-account-balance {
+        font-size: 0.86rem;
+    }
+}

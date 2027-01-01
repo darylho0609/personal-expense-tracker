@@ -36,8 +36,26 @@ CREATE TABLE IF NOT EXISTS Accounts (
         CHECK (AccountType IN ('Cash', 'Bank', 'E-Wallet', 'Credit', 'Other')),
 
     CONSTRAINT CK_Accounts_OpeningBalanceRange
-        CHECK (OpeningBalance BETWEEN -9999999999.99 AND 9999999999.99)
+        CHECK (OpeningBalance BETWEEN -9999999999.99 AND 9999999999.99),
+
+    CONSTRAINT CK_Accounts_AccountNameNotBlank
+        CHECK (LENGTH(BTRIM(AccountName)) > 0)
 );
+
+-- Add the non-blank name check to an Accounts table that was created before
+-- this constraint existed.
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE LOWER(conname) = LOWER('CK_Accounts_AccountNameNotBlank')
+    ) THEN
+        ALTER TABLE Accounts
+            ADD CONSTRAINT CK_Accounts_AccountNameNotBlank
+            CHECK (LENGTH(BTRIM(AccountName)) > 0);
+    END IF;
+END $$;
 
 -- Account names are unique among active accounts. Archived accounts may keep
 -- their old name while another active account uses the same display name; the
@@ -113,7 +131,7 @@ BEGIN
     IF NOT EXISTS (
         SELECT 1
         FROM pg_constraint
-        WHERE conname = 'FK_Transactions_Accounts'
+        WHERE LOWER(conname) = LOWER('FK_Transactions_Accounts')
     ) THEN
         ALTER TABLE Transactions
             ADD CONSTRAINT FK_Transactions_Accounts

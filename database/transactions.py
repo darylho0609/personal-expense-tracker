@@ -3,33 +3,67 @@ import psycopg
 from database.connection import create_connection
 
 
-def insert_transaction(
-    transaction_type,
-    category,
-    amount,
-    transaction_date,
-    description
-):
-    if not transaction_type or not category:
-        return False
-    
+TRANSACTION_SELECT = """
+    SELECT
+        t.TransactionID,
+        t.TransactionType,
+        t.Category,
+        t.Amount,
+        t.TransactionDate,
+        t.Description,
+        t.AccountID,
+        a.AccountName
+    FROM Transactions AS t
+    LEFT JOIN Accounts AS a
+        ON a.AccountID = t.AccountID
+"""
+
+
+def _validate_amount(amount):
     if amount is None or amount <= 0:
         return False
 
     if len(str(amount).split(".")[-1]) > 2:
         return False
-    
+
+    return True
+
+
+def insert_transaction(
+    transaction_type,
+    category,
+    amount,
+    transaction_date,
+    description,
+    account_id
+):
+    if not transaction_type or not category:
+        return False
+
+    if not _validate_amount(amount):
+        return False
+
     if not transaction_date:
         return False
-    
+
+    if account_id is None:
+        return False
+
     if description is None:
         description = ""
 
     sql = """
         INSERT INTO Transactions
-            (TransactionType, Category, Amount, TransactionDate, Description)
+            (
+                TransactionType,
+                Category,
+                Amount,
+                TransactionDate,
+                Description,
+                AccountID
+            )
         VALUES
-            (%s, %s, %s, %s, %s);
+            (%s, %s, %s, %s, %s, %s);
     """
 
     connection = create_connection()
@@ -49,7 +83,8 @@ def insert_transaction(
                 category,
                 amount,
                 transaction_date,
-                description
+                description,
+                account_id
             )
         )
 
@@ -60,20 +95,17 @@ def insert_transaction(
         print("Insert failed:", error)
         connection.rollback()
         return False
-    
+
     finally:
         if cursor is not None:
             cursor.close()
-        
+
         connection.close()
 
 
 def get_transactions():
-    
-    sql = """
-        SELECT *
-        FROM Transactions
-        ORDER BY TransactionDate DESC;
+    sql = TRANSACTION_SELECT + """
+        ORDER BY t.TransactionDate DESC, t.TransactionID DESC;
     """
 
     connection = create_connection()
@@ -95,11 +127,11 @@ def get_transactions():
     except psycopg.Error as error:
         print("get_transactions failed:", error)
         return None
-    
+
     finally:
         if cursor is not None:
             cursor.close()
-        
+
         connection.close()
 
 
@@ -109,17 +141,23 @@ def update_transaction(
     category,
     amount,
     transaction_date,
-    description
+    description,
+    account_id
 ):
-    
     if not transaction_type or not category:
         return False
 
-    if amount is None or amount <= 0:
+    if not _validate_amount(amount):
         return False
 
-    if len(str(amount).split(".")[-1]) > 2:
+    if not transaction_date:
         return False
+
+    if account_id is None:
+        return False
+
+    if description is None:
+        description = ""
 
     sql = """
         UPDATE Transactions
@@ -128,7 +166,8 @@ def update_transaction(
             Category        = %s,
             Amount          = %s,
             TransactionDate = %s,
-            Description     = %s
+            Description     = %s,
+            AccountID       = %s
         WHERE TransactionID = %s;
     """
 
@@ -150,11 +189,13 @@ def update_transaction(
                 amount,
                 transaction_date,
                 description,
+                account_id,
                 transaction_id
             )
         )
 
         if cursor.rowcount == 0:
+            connection.rollback()
             return False
 
         connection.commit()
@@ -173,11 +214,8 @@ def update_transaction(
 
 
 def get_transaction_by_id(transaction_id):
-
-    sql = """
-        SELECT *
-        FROM Transactions
-        WHERE TransactionID = %s
+    sql = TRANSACTION_SELECT + """
+        WHERE t.TransactionID = %s;
     """
 
     connection = create_connection()
@@ -192,27 +230,26 @@ def get_transaction_by_id(transaction_id):
 
         cursor.execute(sql, (transaction_id,))
 
-        transactions = cursor.fetchone()
+        transaction = cursor.fetchone()
 
-        return transactions
+        return transaction
 
     except psycopg.Error as error:
         print("get_transaction_by_id failed:", error)
         return None
-    
+
     finally:
         if cursor is not None:
             cursor.close()
-        
+
         connection.close()
 
 
 def delete_transaction_by_id(transaction_id):
-
     sql = """
         DELETE
         FROM Transactions
-        WHERE TransactionID = %s
+        WHERE TransactionID = %s;
     """
 
     connection = create_connection()
@@ -228,6 +265,7 @@ def delete_transaction_by_id(transaction_id):
         cursor.execute(sql, (transaction_id,))
 
         if cursor.rowcount == 0:
+            connection.rollback()
             return False
 
         connection.commit()
@@ -237,10 +275,9 @@ def delete_transaction_by_id(transaction_id):
         print("Delete failed:", error)
         connection.rollback()
         return False
-    
+
     finally:
         if cursor is not None:
             cursor.close()
-        
+
         connection.close()
-    

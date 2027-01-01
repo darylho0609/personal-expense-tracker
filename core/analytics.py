@@ -13,6 +13,8 @@ TRANSACTION_COLUMNS = [
     "Amount",
     "Date",
     "Description",
+    "Account ID",
+    "Account",
 ]
 
 

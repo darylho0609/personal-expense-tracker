@@ -1,9 +1,44 @@
 from datetime import date, datetime
 
+from database.accounts import get_active_accounts
 from database.transactions import insert_transaction
 from modules.category import get_category
 from modules.function import get_valid_amount, type_text
 from modules.transaction_type import get_type
+
+# Account
+
+def get_account_id():
+    accounts = get_active_accounts()
+
+    if not accounts:
+        type_text(
+            "No active accounts are available. Create an account in the "
+            "FinTrack Streamlit app first."
+        )
+        return None
+
+    type_text("Available accounts:")
+    for account in accounts:
+        print(f"{account['account_id']}. {account['account_name']}")
+
+    valid_ids = {account["account_id"] for account in accounts}
+
+    while True:
+        type_text("Please select an account ID: ", newline = False)
+        choice = input().strip()
+
+        try:
+            account_id = int(choice)
+        except ValueError:
+            type_text("Invalid account ID. Please try again.")
+            continue
+
+        if account_id in valid_ids:
+            return account_id
+
+        type_text("Account ID not found. Please try again.")
+
 
 # Date
 
@@ -42,6 +77,10 @@ def add_transaction():
 
     if category is None: 
         return
+
+    account_id = get_account_id()
+    if account_id is None:
+        return
     
     amount           = get_valid_amount("amount")
     transaction_date = get_date()
@@ -56,6 +95,7 @@ def add_transaction():
 
     print(f"{'Type:':<20} {transaction_type}")
     print(f"{'Category:':<20} {category}")
+    print(f"{'Account ID:':<20} {account_id}")
     print(f"{'Amount:':<20} RM {amount:.2f}")
     print(f"{'Date:':<20} {transaction_date}")
     print(f"{'Description:':<20} {description}")
@@ -72,7 +112,8 @@ def add_transaction():
                 category,
                 amount, 
                 transaction_date,
-                description
+                description,
+                account_id
             )
 
             if result:

@@ -149,3 +149,101 @@ SELECT *
 FROM dbo.Transactions
 WHERE TransactionDate = CAST(GETDATE() AS DATE)
 ORDER BY TransactionID DESC;
+
+
+
+
+
+SELECT Description, Amount, Category
+FROM Transactions
+WHERE TransactionType = 'Expense'
+    AND Amount > 100
+ORDER BY Amount DESC
+
+SELECT Category, SUM(Amount) AS TotalExpense
+FROM Transactions
+WHERE TransactionType = 'Expense'
+GROUP BY Category
+HAVING SUM(Amount) > 500
+ORDER BY TotalExpense DESC
+
+
+UPDATE Transactions
+SET Category = 'Food'
+WHERE TransactionID = 25
+
+SELECT 
+    Transactions.TransactionID, Transactions.Description, Transactions.Amount, Transactions.AccountID, Accounts.AccountID, Accounts.AccountName
+FROM Transactions
+LEFT JOIN Accounts
+    ON Transactions.AccountID = Accounts.AccountID
+
+SELECT
+    Accounts.AccountName,
+    Accounts.OpeningBalance,
+    COALESCE(SUM(CASE WHEN TransactionType = 'Income' THEN Amount ELSE 0 END), 0) AS TotalIncome,
+    COALESCE(SUM(CASE WHEN TransactionType = 'Expense' THEN Amount ELSE 0 END), 0) AS TotalExpense,
+    OpeningBalance + COALESCE(SUM(CASE WHEN AccountType = 'Income' THEN Amount ELSE 0 END), 0) - COALESCE(SUM(CASE WHEN AccountType = 'Expense' THEN Amount ELSE 0 END), 0) AS CurrentBalance
+FROM Accounts
+LEFT JOIN Transactions
+    ON Accounts.AccountID = Transactions.AccountID
+GROUP BY
+    Accounts.AccountID,
+    Accounts.AccountName,
+    Accounts.OpeningBalance;
+
+
+
+
+
+SELECT
+    Description,
+    TransactionDate,
+    Amount,
+    Category
+FROM Transactions
+WHERE TransactionType = 'Expense'
+    AND Amount > 50
+    AND TransactionDate >= '2026-12-01'
+    AND TransactionDate < '2027-01-01'
+ORDER BY TransactionDate DESC
+
+SELECT
+    EXTRACT(YEAR FROM TransactionDate) AS Year,
+    EXTRACT(MONTH FROM TransactionDate) AS Month,
+    SUM(CASE WHEN TransactionType = 'Income' THEN Amount ELSE 0 END) AS TotalIncome,
+    SUM(CASE WHEN TransactionType = 'Expense' THEN Amount ELSE 0 END) AS TotalExpense
+FROM Transactions
+GROUP BY
+    EXTRACT(YEAR FROM TransactionDate),
+    EXTRACT(MONTH FROM TransactionDate)
+ORDER BY Year, Month
+
+SELECT
+    AccountName,
+    COUNT(Transactions.TransactionID) AS TransactionCount
+FROM Accounts
+LEFT JOIN Transactions
+    ON Accounts.AccountID = Transactions.AccountID
+GROUP BY 
+    Accounts.AccountID
+    Accounts.AccountName
+ORDER BY TransactionCount DESC
+
+DELETE FROM Transactions
+WHERE TransactionID = 30
+
+SELECT
+    Accounts.AccountName,
+    SUM(Transactions.Amount) AS TotalExpense
+FROM Accounts
+LEFT JOIN Transactions
+    ON Accounts.AccountID = Transactions.AccountID
+WHERE Transactions.TransactionType = 'Expense'
+GROUP BY
+    Accounts.AccountID
+    Accounts.AccountName
+HAVING SUM(Transactions.Amount) > 1000
+ORDER BY TotalExpense DESC
+
+

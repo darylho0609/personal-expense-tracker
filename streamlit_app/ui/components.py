@@ -29,9 +29,80 @@ def material_icon(name, extra_class=""):
     return f'<span class="ft-mat {safe_class}" aria-hidden="true">{safe_name}</span>'
 
 
+ACCOUNT_ICONS = {
+    "cash": "payments",
+    "bank": "account_balance",
+    "e-wallet": "wallet",
+    "credit": "credit_card",
+    "other": "account_balance_wallet",
+}
+
+
 def category_icon(category):
     key = str(category).strip().lower()
     return CATEGORY_ICONS.get(key, "category")
+
+
+def account_icon(account_type):
+    key = str(account_type).strip().lower()
+    return ACCOUNT_ICONS.get(key, "account_balance_wallet")
+
+
+def account_overview(balances, total_balance=None):
+    if not balances:
+        st.markdown(
+            '<div class="ft-empty-state">No accounts yet. '
+            'Create an account to start tracking balances.</div>',
+            unsafe_allow_html = True,
+        )
+        return
+
+    rows = []
+
+    for account in balances:
+        name = html.escape(str(account["account_name"]))
+        account_type = html.escape(str(account["account_type"]))
+        is_active = bool(account["is_active"])
+        archived_badge = (
+            "" if is_active
+            else '<span class="ft-account-badge">Archived</span>'
+        )
+        row_class = "ft-account-row" if is_active else "ft-account-row ft-account-archived"
+        balance_value = float(account["current_balance"])
+        balance_class = " ft-account-balance-negative" if balance_value < 0 else ""
+
+        rows.append(
+            f'<div class="{row_class}">'
+            f'<div class="ft-account-main">'
+            f'<span class="ft-account-icon">{material_icon(account_icon(account["account_type"]))}</span>'
+            f'<div>'
+            f'<div class="ft-account-name">{name}{archived_badge}</div>'
+            f'<div class="ft-account-meta">{account_type}</div>'
+            f'</div>'
+            f'</div>'
+            f'<div class="ft-account-balance{balance_class}">{format_currency(balance_value)}</div>'
+            f'</div>'
+        )
+
+    if total_balance is None:
+        total_balance = sum(
+            (account["current_balance"] for account in balances),
+            0,
+        )
+
+    st.markdown(
+        f'<div class="ft-account-overview">'
+        f'<div class="ft-account-row ft-account-head">'
+        f'<div>Account</div><div>Balance</div>'
+        f'</div>'
+        f'{"".join(rows)}'
+        f'<div class="ft-account-row ft-account-total">'
+        f'<div>Total Balance</div>'
+        f'<div>{format_currency(float(total_balance))}</div>'
+        f'</div>'
+        f'</div>',
+        unsafe_allow_html = True,
+    )
 
 
 def page_header(title, icon, subtitle=None):
@@ -164,8 +235,13 @@ def recent_transactions_list(df):
         amount = float(row["Amount"])
         sub_parts = []
 
+        account_name = row.get("Account")
+
         if description:
             sub_parts.append(description)
+
+        if isinstance(account_name, str) and account_name.strip():
+            sub_parts.append(account_name)
 
         sub_parts.append(format_date(row["Date"]))
         sub_text = " · ".join(sub_parts)

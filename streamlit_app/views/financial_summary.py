@@ -186,7 +186,9 @@ df = pd.DataFrame.from_records(
         "Category",
         "Amount",
         "Date",
-        "Description"
+        "Description",
+        "Account ID",
+        "Account"
     ]
 )
 

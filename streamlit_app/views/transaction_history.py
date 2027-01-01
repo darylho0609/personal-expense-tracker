@@ -1,6 +1,7 @@
 import pandas as pd
 import streamlit as st
 
+from database.accounts import get_accounts
 from database.transactions import (
     delete_transaction_by_id,
     get_transactions,
@@ -63,7 +64,9 @@ def edit_transaction_dialog(
     current_category,
     current_amount,
     current_date,
-    current_description
+    current_description,
+    current_account_id,
+    current_account_name
 ):
 
     # Load the selected transaction into the edit form whenever
@@ -78,6 +81,7 @@ def edit_transaction_dialog(
         st.session_state.edit_amount_input      = f"{float(current_amount):.2f}"
         st.session_state.edit_transaction_date  = current_date
         st.session_state.edit_description       = current_description or ""
+        st.session_state.edit_account_id        = current_account_id
 
         st.session_state.edit_validation_attempted = False
         st.session_state.edit_pending_confirmation = False
@@ -127,6 +131,46 @@ def edit_transaction_dialog(
             key = "edit_transaction_date"
         )
 
+    accounts = get_accounts(include_inactive=True) or []
+    account_options = [
+        account for account in accounts
+        if account["is_active"]
+        or account["account_id"] == current_account_id
+    ]
+
+    if all(
+        account["account_id"] != current_account_id
+        for account in account_options
+    ):
+        account_options.append({
+            "account_id": current_account_id,
+            "account_name": current_account_name,
+            "is_active": False,
+        })
+
+    account_names = {
+        account["account_id"]: account["account_name"]
+        for account in account_options
+    }
+    account_active = {
+        account["account_id"]: account["is_active"]
+        for account in account_options
+    }
+
+    def format_edit_account(account_id):
+        name = account_names.get(account_id, str(account_id))
+        if not account_active.get(account_id, True):
+            return f"{name} (Archived)"
+        return name
+
+    with st.container(key = "edit_account_container"):
+        edit_account_id = st.selectbox(
+            "Account",
+            options = [account["account_id"] for account in account_options],
+            format_func = format_edit_account,
+            key = "edit_account_id"
+        )
+
     edit_description = st.text_input(
         "Description",
         placeholder = "Enter transaction details...",
@@ -138,6 +182,7 @@ def edit_transaction_dialog(
     edit_type_invalid     = edit_type == ""
     edit_category_invalid = edit_category == ""
     edit_amount_invalid   = edit_amount <= 0
+    edit_account_invalid  = edit_account_id is None
 
     def show_edit_validation():
         st.session_state.edit_validation_attempted = True
@@ -150,7 +195,8 @@ def edit_transaction_dialog(
         is_valid = not (
             edit_type_invalid or
             edit_category_invalid or
-            edit_amount_invalid
+            edit_amount_invalid or
+            edit_account_invalid
         )
 
         if is_valid:
@@ -173,7 +219,8 @@ def edit_transaction_dialog(
                     edit_category,
                     edit_amount,
                     edit_date,
-                    edit_description
+                    edit_description,
+                    edit_account_id
                 )
 
                 if success:
@@ -216,6 +263,13 @@ def edit_transaction_dialog(
                 "[data-testid='stTextInput'] input"
             )
 
+        if edit_account_invalid:
+            edit_error_selectors.append(
+                ".st-key-edit_account_container "
+                "[data-testid = 'stSelectbox'] "
+                ".react-aria-ComboBox [role = 'group']"
+            )
+
     if edit_error_selectors:
 
         edit_css = ", ".join(edit_error_selectors)
@@ -248,7 +302,9 @@ def delete_transaction_dialog(transaction_id):
         category,
         amount,
         transaction_date,
-        description
+        description,
+        account_id,
+        account_name
     ) = selected_transaction
 
     st.warning("Are you sure you want to delete this transaction?")
@@ -258,6 +314,7 @@ def delete_transaction_dialog(transaction_id):
         - **ID:** {transaction_id}
         - **Type:** {transaction_type}
         - **Category:** {category}
+        - **Account:** {account_name or '-'}
         - **Amount:** RM {float(amount):.2f}
         - **Date:** {pd.to_datetime(transaction_date).strftime('%d %b %Y')}
         - **Description:** {description or '-'}
@@ -297,7 +354,9 @@ def open_edit_transaction(transaction_id):
         current_category,
         current_amount,
         current_date,
-        current_description
+        current_description,
+        current_account_id,
+        current_account_name
     ) = selected_transaction
 
     current_date = pd.to_datetime(current_date).date()
@@ -310,7 +369,9 @@ def open_edit_transaction(transaction_id):
         current_category,
         current_amount,
         current_date,
-        current_description
+        current_description,
+        current_account_id,
+        current_account_name
     )
 
 
@@ -507,7 +568,15 @@ def transaction_history(df):
 
     if not history_df.empty:
 
-        display_df = history_df.copy()
+        display_df = history_df[[
+            "ID",
+            "Transaction Type",
+            "Category",
+            "Account",
+            "Amount",
+            "Date",
+            "Description"
+        ]].copy()
         display_df["Actions"] = [
             [":material/edit: Edit", ":material/delete: Delete"]
             for _ in range(len(display_df))
@@ -567,6 +636,10 @@ def transaction_history(df):
 
 transactions = get_transactions()
 
+if transactions is None:
+    st.error("Failed to retrieve transactions.")
+    st.stop()
+
 df = pd.DataFrame.from_records(
     transactions,
     columns = [
@@ -575,7 +648,9 @@ df = pd.DataFrame.from_records(
         "Category",
         "Amount",
         "Date",
-        "Description"
+        "Description",
+        "Account ID",
+        "Account"
     ]
 )
 

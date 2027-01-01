@@ -1,5 +1,6 @@
 import streamlit as st
 
+from database.accounts import get_active_accounts
 from database.transactions import insert_transaction
 from streamlit_app.ui.components import page_header
 
@@ -22,7 +23,7 @@ def update_amount():
 
 
 def add_transaction():
-    
+
     if "validation_attempted" not in st.session_state:
         st.session_state.validation_attempted = False
 
@@ -35,7 +36,7 @@ def add_transaction():
         st.session_state.category         = ""
         st.session_state.amount_input     = ""
         st.session_state.description      = ""
-        
+
         st.session_state.validation_attempted = False
         st.session_state.reset_transaction    = False
 
@@ -62,6 +63,15 @@ def add_transaction():
             "Entertainment",
             "Other Expense"
         ]
+    }
+
+    accounts = get_active_accounts()
+    accounts_failed = accounts is None
+    accounts = accounts or []
+    account_options = [account["account_id"] for account in accounts]
+    account_names = {
+        account["account_id"]: account["account_name"]
+        for account in accounts
     }
 
     with st.container(border = True, key = "card_add_form"):
@@ -94,6 +104,41 @@ def add_transaction():
                 on_change   = update_amount
             )
 
+        with st.container(key = "account_container"):
+            if accounts:
+                if st.session_state.get("account_id") not in account_options:
+                    st.session_state.account_id = None
+
+                account_id = st.selectbox(
+                    "Account",
+                    options = account_options,
+                    index   = None,
+                    placeholder = "Select account",
+                    format_func = lambda value: account_names.get(value, str(value)),
+                    key = "account_id"
+                )
+            else:
+                st.selectbox(
+                    "Account",
+                    ["No active accounts"],
+                    disabled = True,
+                    key = "account_placeholder"
+                )
+                account_id = None
+
+                if accounts_failed:
+                    st.error("Unable to load accounts.")
+                else:
+                    st.warning(
+                        "No active accounts are available. Create or restore "
+                        "an account before adding a transaction."
+                    )
+                    st.page_link(
+                        "views/accounts.py",
+                        label = "Manage accounts",
+                        icon  = ":material/account_balance_wallet:",
+                    )
+
         transaction_date = st.date_input(
             "Transaction Date",
             key = "transaction_date"
@@ -102,7 +147,7 @@ def add_transaction():
         description = st.text_input(
             "Description",
             placeholder = "Enter transaction details...",
-            key         = "description"
+            key = "description"
         )
 
         amount = float(amount_input) if amount_input else 0.00
@@ -112,6 +157,8 @@ def add_transaction():
         category_invalid = category == ""
 
         amount_input_invalid = amount <= 0
+
+        account_invalid = account_id is None
 
         def show_validation():
             st.session_state.validation_attempted = True
@@ -124,7 +171,8 @@ def add_transaction():
             is_valid = not (
                 type_invalid or
                 category_invalid or
-                amount_input_invalid
+                amount_input_invalid or
+                account_invalid
             )
 
             if is_valid:
@@ -148,8 +196,9 @@ def add_transaction():
                         category,
                         amount,
                         transaction_date,
-                        description
-                        )
+                        description,
+                        account_id
+                    )
 
                     if success:
                         st.session_state.pending_confirmation = False
@@ -183,6 +232,13 @@ def add_transaction():
                     ".react-aria-ComboBox [role = 'group']"
                 )
 
+            if account_invalid and accounts:
+                error_selectors.append(
+                    ".st-key-account_container "
+                    "[data-testid = 'stSelectbox'] "
+                    ".react-aria-ComboBox [role = 'group']"
+                )
+
             if amount_input_invalid:
                 error_selectors.append(
                     ".st-key-amount_input_container "
@@ -208,5 +264,6 @@ def add_transaction():
         if st.session_state.get("save_success", False):
             st.success("Transaction saved successfully!")
             st.session_state.save_success = False
+
 
 add_transaction()

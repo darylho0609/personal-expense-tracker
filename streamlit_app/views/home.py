@@ -16,8 +16,10 @@ from core.formatting import (
     format_delta_percent,
     format_percent,
 )
+from database.accounts import get_account_balances
 from streamlit_app.ui.charts import category_donut_chart, monthly_trend_chart
 from streamlit_app.ui.components import (
+    account_overview,
     insights_list,
     material_icon,
     metric_card,
@@ -53,7 +55,30 @@ def delta_direction(value, positive_is_good = True):
     return "negative" if is_positive else "positive"
 
 
-def render_empty_dashboard():
+def render_account_overview(balances):
+    with st.container(border = True, key = "card_dashboard_accounts"):
+        section_header(
+            "Account Overview",
+            icon     = "account_balance_wallet",
+            subtitle = "Current balances across all accounts",
+        )
+
+        if balances is None:
+            st.error("Failed to retrieve account balances.")
+            return
+
+        account_overview(balances)
+
+        if not balances:
+            st.page_link(
+                "views/accounts.py",
+                label               = "Manage accounts",
+                icon                = ":material/arrow_forward:",
+                use_container_width = True,
+            )
+
+
+def render_empty_dashboard(balances):
     greeting, greeting_icon = greeting_details()
 
     with st.container(key = "ft_hero"):
@@ -71,6 +96,8 @@ def render_empty_dashboard():
             unsafe_allow_html = True,
         )
 
+    render_account_overview(balances)
+
     st.info("No transactions found. Add your first transaction to build your dashboard.")
 
 
@@ -81,8 +108,10 @@ def dashboard():
         st.error("Failed to retrieve transactions.")
         return
 
+    balances = get_account_balances(include_inactive=True)
+
     if df.empty:
-        render_empty_dashboard()
+        render_empty_dashboard(balances)
         return
 
     summary = dashboard_summary(df)
@@ -175,6 +204,10 @@ def dashboard():
             delta_direction = "neutral",
             delta_icon      = "",
         )
+
+    # Account balances
+
+    render_account_overview(balances)
 
     # Charts
 
