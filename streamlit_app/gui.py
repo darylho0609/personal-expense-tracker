@@ -11,7 +11,6 @@ if str(PROJECT_ROOT) not in sys.path:
 import streamlit as st
 
 from config import APP_NAME, APP_VERSION
-
 from streamlit_app.ui.components import sidebar_account, sidebar_brand
 from streamlit_app.ui.styles import inject_theme
 
